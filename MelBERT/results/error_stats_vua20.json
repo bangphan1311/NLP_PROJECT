@@ -1,0 +1,387 @@
+{
+  "overall": {
+    "tokens": 22196,
+    "TP": 2733,
+    "FP": 814,
+    "FN": 1249,
+    "TN": 17400,
+    "precision": 77.05102903862418,
+    "recall": 68.63385233550979,
+    "f1": 72.59928277327667,
+    "accuracy": 90.70553252838349
+  },
+  "pos_breakdown": [
+    {
+      "POS": "NOUN",
+      "n": 8503,
+      "gold_metaphors": 1416,
+      "TP": 948,
+      "FP": 277,
+      "FN": 468,
+      "TN": 6810,
+      "precision": 77.39,
+      "recall": 66.95,
+      "f1": 71.79,
+      "accuracy": 91.24
+    },
+    {
+      "POS": "VERB",
+      "n": 5528,
+      "gold_metaphors": 1640,
+      "TP": 1201,
+      "FP": 329,
+      "FN": 439,
+      "TN": 3559,
+      "precision": 78.5,
+      "recall": 73.23,
+      "f1": 75.77,
+      "accuracy": 86.11
+    },
+    {
+      "POS": "ADJ",
+      "n": 2804,
+      "gold_metaphors": 538,
+      "TP": 336,
+      "FP": 111,
+      "FN": 202,
+      "TN": 2155,
+      "precision": 75.17,
+      "recall": 62.45,
+      "f1": 68.22,
+      "accuracy": 88.84
+    },
+    {
+      "POS": "PROPN",
+      "n": 2543,
+      "gold_metaphors": 139,
+      "TP": 79,
+      "FP": 43,
+      "FN": 60,
+      "TN": 2361,
+      "precision": 64.75,
+      "recall": 56.83,
+      "f1": 60.54,
+      "accuracy": 95.95
+    },
+    {
+      "POS": "ADV",
+      "n": 1843,
+      "gold_metaphors": 205,
+      "TP": 147,
+      "FP": 38,
+      "FN": 58,
+      "TN": 1600,
+      "precision": 79.46,
+      "recall": 71.71,
+      "f1": 75.38,
+      "accuracy": 94.79
+    },
+    {
+      "POS": "INTJ",
+      "n": 531,
+      "gold_metaphors": 4,
+      "TP": 1,
+      "FP": 1,
+      "FN": 3,
+      "TN": 526,
+      "precision": 50.0,
+      "recall": 25.0,
+      "f1": 33.33,
+      "accuracy": 99.25
+    },
+    {
+      "POS": "PRON",
+      "n": 175,
+      "gold_metaphors": 1,
+      "TP": 0,
+      "FP": 0,
+      "FN": 1,
+      "TN": 174,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 99.43
+    },
+    {
+      "POS": "AUX",
+      "n": 113,
+      "gold_metaphors": 30,
+      "TP": 17,
+      "FP": 12,
+      "FN": 13,
+      "TN": 71,
+      "precision": 58.62,
+      "recall": 56.67,
+      "f1": 57.63,
+      "accuracy": 77.88
+    },
+    {
+      "POS": "ADP",
+      "n": 38,
+      "gold_metaphors": 5,
+      "TP": 3,
+      "FP": 2,
+      "FN": 2,
+      "TN": 31,
+      "precision": 60.0,
+      "recall": 60.0,
+      "f1": 60.0,
+      "accuracy": 89.47
+    },
+    {
+      "POS": "NUM",
+      "n": 38,
+      "gold_metaphors": 1,
+      "TP": 0,
+      "FP": 0,
+      "FN": 1,
+      "TN": 37,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 97.37
+    },
+    {
+      "POS": "SCONJ",
+      "n": 38,
+      "gold_metaphors": 0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 38,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 100.0
+    },
+    {
+      "POS": "X",
+      "n": 30,
+      "gold_metaphors": 3,
+      "TP": 1,
+      "FP": 1,
+      "FN": 2,
+      "TN": 26,
+      "precision": 50.0,
+      "recall": 33.33,
+      "f1": 40.0,
+      "accuracy": 90.0
+    },
+    {
+      "POS": "CCONJ",
+      "n": 7,
+      "gold_metaphors": 0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 7,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 100.0
+    },
+    {
+      "POS": "PART",
+      "n": 4,
+      "gold_metaphors": 0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 100.0
+    },
+    {
+      "POS": "DET",
+      "n": 1,
+      "gold_metaphors": 0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 100.0
+    }
+  ],
+  "top_fp_tokens": [
+    [
+      "go",
+      12
+    ],
+    [
+      "get",
+      12
+    ],
+    [
+      "take",
+      8
+    ],
+    [
+      "got",
+      8
+    ],
+    [
+      "back",
+      7
+    ],
+    [
+      "see",
+      7
+    ],
+    [
+      "great",
+      6
+    ],
+    [
+      "little",
+      6
+    ],
+    [
+      "bit",
+      6
+    ],
+    [
+      "place",
+      6
+    ],
+    [
+      "friendly",
+      6
+    ],
+    [
+      "power",
+      5
+    ],
+    [
+      "make",
+      5
+    ],
+    [
+      "put",
+      5
+    ],
+    [
+      "way",
+      5
+    ],
+    [
+      "small",
+      4
+    ],
+    [
+      "market",
+      4
+    ],
+    [
+      "help",
+      4
+    ],
+    [
+      "lack",
+      4
+    ],
+    [
+      "job",
+      4
+    ]
+  ],
+  "top_fn_tokens": [
+    [
+      "got",
+      16
+    ],
+    [
+      "plant",
+      14
+    ],
+    [
+      "get",
+      13
+    ],
+    [
+      "back",
+      12
+    ],
+    [
+      "go",
+      12
+    ],
+    [
+      "foreclosure",
+      9
+    ],
+    [
+      "autonomy",
+      9
+    ],
+    [
+      "say",
+      8
+    ],
+    [
+      "pupils",
+      8
+    ],
+    [
+      "interests",
+      8
+    ],
+    [
+      "negation",
+      8
+    ],
+    [
+      "interest",
+      7
+    ],
+    [
+      "said",
+      7
+    ],
+    [
+      "call",
+      7
+    ],
+    [
+      "world",
+      6
+    ],
+    [
+      "inherited",
+      6
+    ],
+    [
+      "subject",
+      6
+    ],
+    [
+      "changes",
+      6
+    ],
+    [
+      "autonomous",
+      6
+    ],
+    [
+      "start",
+      5
+    ]
+  ],
+  "fp_high_confidence_ge_0_9": 446,
+  "fn_high_confidence_le_0_1": 837,
+  "long_sentence_n": 294,
+  "long_sentence_err_rate": 13.61,
+  "short_sentence_n": 21902,
+  "short_sentence_err_rate": 9.24,
+  "sample_seed": 42,
+  "dataset": "VUA20",
+  "checkpoint": "seed_4",
+  "n_params": 127011842,
+  "raw_tsv_rows": 22196,
+  "evaluated_rows": 22196,
+  "skipped_by_max_seq_len": 0
+}

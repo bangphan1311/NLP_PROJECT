@@ -23,14 +23,22 @@ Notebook [notebooks/melBERT.ipynb](notebooks/melBERT.ipynb) tái lập đầy đ
 > [!NOTE]
 > Khi so sánh với `AdMul` trong repo, cần lưu ý sự khác biệt giao thức: `AdMul` train 10-fold cross-validation trực tiếp trên MOH-X và TroFi, còn `MelBERT` đánh giá **zero-shot từ model VUA-20** đúng theo Table 6 của paper MelBERT.
 
-## Cấu hình và lưu ý tái lập
+## Cấu hình, số tham số, phần cứng và thời gian huấn luyện
 
-- **Cấu hình mô hình**: `roberta-base`, `MELBERT`, `classifier_hidden=768`, `dropout=0.2`, `use_pos=True`, `use_local_context=True`, `max_seq_length=150`, `train_batch_size=32`, `eval_batch_size=8`, `learning_rate=3e-5`, `warmup_epoch=2`, `num_train_epoch=3`, `class_weight=3`, `AdamW` (`eps=1e-6`, weight decay `0.01`), gradient clipping `1.0`.
-- **Môi trường chạy**: Kaggle GPU, Python 3.13, PyTorch 2.11, `transformers==4.57.1` (vá import `AdamW` sang `torch.optim.AdamW` và giữ `eps=1e-6` khớp mặc định `transformers==4.2.2` của repo gốc).
+| Hạng mục | Ghi nhận thực tế |
+| :--- | :--- |
+| **Kiến trúc / Backbone** | `MELBERT` (`AutoModelForSequenceClassification_SPV_MIP`) + `roberta-base` |
+| **Tổng số tham số** | **127.011.842** (~127,01 triệu tham số) |
+| **Siêu tham số chính** | `epochs=3`, `batch_size=32`, `eval_batch_size=8`, `lr=3e-5`, `warmup_epoch=2`, `max_seq_length=150`, `class_weight=3`, `dropout=0.2`, `classifier_hidden=768`, `use_pos=True`, `use_local_context=True`, `AdamW(eps=1e-6, weight_decay=0.01)` |
+| **Phần cứng huấn luyện** | Kaggle GPU **1× NVIDIA Tesla T4 (15 GB VRAM)** |
+| **Stack môi trường** | Python 3.13.16, PyTorch 2.11.0+cu130, `transformers==4.57.1`, `tokenizers==0.22.2` |
+| **Thời gian huấn luyện** | **VUA-18**: ~3,0–3,2 giờ / seed (~15,5 giờ cho 5 seeds); **VUA-20**: ~4,0–4,3 giờ / seed (~21 giờ cho 5 seeds) — trích từ [results/progress.json](results/progress.json) |
+
 - **Tính trung thực với source gốc**:
+  - Vá import `AdamW` sang `torch.optim.AdamW` và giữ `eps=1e-6` khớp mặc định `transformers==4.2.2` của repo gốc.
   - Giữ nguyên hành vi `main.py` gốc đánh giá `test.tsv` sau mỗi epoch và lấy `best_test_metrics_over_epochs` cho VUA-18/VUA-20.
   - Giữ nguyên hành vi `run_eval()` gọi `model.eval()` mà không bật lại `model.train()` ở epoch 2–3 để tái lập đúng source code tác giả.
-- Không lưu dữ liệu dung lượng lớn và checkpoint mô hình trên GitHub; toàn bộ được quản lý trong môi trường Kaggle.
+- Checkpoint (~485 MB/seed) và dữ liệu đầy đủ được giữ ngoài GitHub (Kaggle Output / cục bộ).
 
 ## Kết quả thực nghiệm (Mean ± Std qua 5 seeds)
 
@@ -49,22 +57,46 @@ Notebook [notebooks/melBERT.ipynb](notebooks/melBERT.ipynb) tái lập đầy đ
 
 Cả 4 bộ dữ liệu đều tái lập sát kết quả paper (chênh lệch F1 dưới 0,3 điểm phần trăm và mọi giá trị paper đều nằm trong khoảng `mean ± 1 std`).
 
+## Phân tích lỗi (Error Analysis)
+
+Đã xuất dự đoán đầy đủ từng token cho 2 checkpoint đại diện sát trung bình 5 seeds nhất (**VUA-18 `seed_3`**: F1 = 78,59%, 43.947 token; **VUA-20 `seed_4`**: F1 = 72,60%, 22.196 token), tính ma trận nhầm lẫn, phân rã theo POS, rút 30 mẫu lỗi (15 FP + 15 FN) cho mỗi tập và phân tích 5 nguyên nhân ngôn ngữ/kiến trúc tại:
+
+- Báo cáo phân tích lỗi chi tiết: [results/error_analysis_MelBERT.md](results/error_analysis_MelBERT.md)
+- Script xuất dự đoán & kiểm chứng toán học (`max_abs_diff < 1e-5`): [scripts/export_predictions_and_errors.py](scripts/export_predictions_and_errors.py)
+- Dự đoán đầy đủ: [results/predictions_vua18_test.tsv](results/predictions_vua18_test.tsv), [results/predictions_vua20_test.tsv](results/predictions_vua20_test.tsv)
+- Mẫu 30 lỗi: [results/errors_30_sample_vua18.csv](results/errors_30_sample_vua18.csv), [results/errors_30_sample_vua20.csv](results/errors_30_sample_vua20.csv)
+- Chỉ số theo POS & thống kê lỗi: [results/metrics_by_pos_vua18.csv](results/metrics_by_pos_vua18.csv), [results/metrics_by_pos_vua20.csv](results/metrics_by_pos_vua20.csv), [results/error_stats_vua18.json](results/error_stats_vua18.json), [results/error_stats_vua20.json](results/error_stats_vua20.json)
+
 ## Cấu trúc thư mục
 
 ```text
 MelBERT/
-├── README.md                        # Báo cáo thực nghiệm 5-seed và đối chiếu paper
-├── README_ORIGINAL.md               # Tài liệu gốc của tác giả MelBERT
-├── requirements.txt                 # Các thư viện phụ thuộc
-├── main.py                          # Script huấn luyện & đánh giá chính
-├── modeling.py                      # Định nghĩa kiến trúc MelBERT
-├── data_loader.py                   # Bộ tải và tiền xử lý dữ liệu
-├── main_config.cfg                  # File cấu hình tham số mặc định
-├── utils/                           # Các hàm tiện ích
-├── data_sample/                     # Dữ liệu mẫu (sample) để chạy thử nghiệm
+├── README.md                                  # Báo cáo thực nghiệm 5-seed, cấu hình & đối chiếu paper
+├── README_ORIGINAL.md                         # Tài liệu gốc của tác giả MelBERT
+├── requirements.txt                           # Các thư viện phụ thuộc
+├── main.py                                    # Script huấn luyện & đánh giá chính
+├── modeling.py                                # Định nghĩa kiến trúc MelBERT
+├── data_loader.py                             # Bộ tải và tiền xử lý dữ liệu
+├── main_config.cfg                            # File cấu hình tham số mặc định
+├── utils/                                     # Các hàm tiện ích
+├── data_sample/                               # Dữ liệu mẫu (sample) để chạy thử nghiệm
+├── scripts/
+│   ├── run.sh                                 # Script chạy gốc
+│   ├── run_bagging.sh                         # Script bagging gốc
+│   └── export_predictions_and_errors.py       # Script xuất dự đoán & thống kê lỗi VUA-18/20
 ├── notebooks/
-│   └── melBERT.ipynb                # Notebook Kaggle tái lập 5 seeds trên 4 dataset
+│   └── melBERT.ipynb                          # Notebook Kaggle tái lập 5 seeds trên 4 dataset
 └── results/
-    ├── paper_comparison.csv         # Bảng đối chiếu chỉ số với paper
-    └── metrics.json                 # Dữ liệu JSON chi tiết mean/std trên 4 dataset
+    ├── error_analysis_MelBERT.md              # Báo cáo phân tích lỗi chi tiết trên VUA-18 & VUA-20
+    ├── errors_30_sample_vua18.csv             # 15 FP + 15 FN ngẫu nhiên cố định (VUA-18 seed_3)
+    ├── errors_30_sample_vua20.csv             # 15 FP + 15 FN ngẫu nhiên cố định (VUA-20 seed_4)
+    ├── error_stats_vua18.json                 # Confusion matrix, POS, top token, độ tự tin (VUA-18)
+    ├── error_stats_vua20.json                 # Confusion matrix, POS, top token, độ tự tin (VUA-20)
+    ├── metrics_by_pos_vua18.csv               # P/R/F1/Acc chi tiết theo POS (VUA-18)
+    ├── metrics_by_pos_vua20.csv               # P/R/F1/Acc chi tiết theo POS (VUA-20)
+    ├── predictions_vua18_test.tsv             # Dự đoán từng token trên VUA-18 test (43.947 dòng)
+    ├── predictions_vua20_test.tsv             # Dự đoán từng token trên VUA-20 test (22.196 dòng)
+    ├── paper_comparison.csv                   # Bảng đối chiếu 5-seed với paper
+    ├── metrics.json                           # Dữ liệu JSON mean/std trên 4 dataset
+    └── progress.json                          # Kết quả từng seed & từng fold từ Kaggle Output
 ```
