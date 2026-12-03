@@ -1,0 +1,24 @@
+{
+  "glove": "3546fe00b5659a045c7fd9879b7a70f02985205c43f9b90bf9ea1434adc38db2",
+  "train": {
+    "train.tsv": "ef830629eee39a8aac041728b2a2f27e64d243fb4f6d1183aa3359e7378e5a24",
+    "VUA_seq_formatted_train.csv": "1c2db64a543f999626b765b0cf1f00d054a820b0ea005ccb536aaf1ff33f9b43",
+    "VUA_train.hdf5": "1da3fb6778dc4c330ab755bfe1843789182ea70f4cd7d1a90c5454decee8817e",
+    "train_ul.tsv": "b2c69c831019f201852856c6c80cbbb744d5913333bf83592d444cb29852ee39",
+    "train_wordnet.tsv": "16fe642a48ce9da6059b124a3d79cfb2bd52fcbadf9de1bdc26f6a496570977e"
+  },
+  "val": {
+    "val.tsv": "3274e54ac38dc34ffda0b98bc6a49330a2354c77b8afbf9cd00726233e761787",
+    "VUA_seq_formatted_val.csv": "66dc24219c2ba21d53d70ef0b0eac895f52cf18524238674cff4448e23feab3c",
+    "VUA_val.hdf5": "8af69bbf02d362d952a6684f4b6780eeb1e8137332d39de0d23a30ceaab014ea",
+    "val_ul.tsv": "5fdafde904a76803290b0fb23af301492773675b64eac829bae1212ef177d834",
+    "val_wordnet.tsv": "0446643ee672eb7fbdf3576f48927f04db06aa924c5e9c468bbe8191bcaaf70a"
+  },
+  "test": {
+    "test.tsv": "9e8bcb0d687ead4fe38138b849337980161365cedd82faa35006767644d58bfd",
+    "VUA_seq_formatted_test.csv": "33256891fb84cdda539def4781409762de6af645a415fbd13c7fcc08e5ee6135",
+    "VUA_test.hdf5": "654fd41f8a775f151b7ee1a4281181dc7c6693423bad49040ddb048ffb29726f",
+    "test_ul.tsv": "e73eb5b679630f55c658f8f4baea4a1f355295a8d8f7a37eb3c7f6dfc6188dc9",
+    "test_wordnet.tsv": "fdf3b2d566da87dfcf7b7c096385caa80e80a623f9b3ec9c050c6db22f24a460"
+  }
+}

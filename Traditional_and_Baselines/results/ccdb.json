@@ -1,0 +1,18 @@
+{
+  "lexicon_sha256": "0b4082dbd38585b0ee1fd258145b7a50592f8d0d98e5fc6b6844ceef3cd8ecc8",
+  "parser": "core_web_sm",
+  "parser_version": "3.8.0",
+  "coverage": {
+    "train": 8477,
+    "val": 2986,
+    "test": 3352
+  },
+  "thresholds": "33 inclusive thresholds per direction, -4 to +4",
+  "relations": [
+    "amod",
+    "dobj/obj",
+    "relcl"
+  ],
+  "multiple_pairs": "binary union",
+  "missing": "empty CCDB"
+}

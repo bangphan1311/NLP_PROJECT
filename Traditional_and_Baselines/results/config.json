@@ -1,0 +1,19 @@
+{
+  "seed": 4,
+  "C_grid": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "epochs": 20,
+  "batch": 16,
+  "hidden_per_direction": 150,
+  "lr": 0.001,
+  "input_dropout": 0.3,
+  "output_dropout": 0.3,
+  "class_weights": [
+    1.0,
+    2.0
+  ],
+  "select": "highest dev binary F1; first candidate/epoch wins ties"
+}
