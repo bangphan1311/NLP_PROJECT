@@ -57,6 +57,22 @@ Notebook [notebooks/melBERT.ipynb](notebooks/melBERT.ipynb) tái lập đầy đ
 
 Cả 4 bộ dữ liệu đều tái lập sát kết quả paper (chênh lệch F1 dưới 0,3 điểm phần trăm và mọi giá trị paper đều nằm trong khoảng `mean ± 1 std`).
 
+## So sánh chung trên `VUA_All` của AdMul (50.175 target, `seed = 4`)
+
+Để đặt **MelBERT** trên cùng một mặt bằng dữ liệu, split và độ đo với các phương pháp truyền thống (`LR-UL`, `LR-UL+WordNet+CCDB`), `RNN_ELMo`, `RNN_HG` và `AdMul`, chúng tôi chạy thêm 1 lượt độc lập bằng [notebooks/melbert_vua_all_shared_protocol.ipynb](notebooks/melbert_vua_all_shared_protocol.ipynb) đúng theo giao thức chung của nhóm (dùng đúng 3 file `VUA_All` SHA-256 chuẩn của AdMul, `seed = 4`, chọn checkpoint hoàn toàn bằng dev F1 trên `val.tsv`):
+
+| Chỉ số (`VUA_All`, 50.175 target test) | MelBERT (3 epoch, seed 4) |
+| :--- | ---: |
+| **Precision / Recall / F1 (metaphor)** | **80,19%** / **77,53%** / **78,83%** |
+| **Accuracy toàn tập** | **94,82%** |
+| **Best Dev F1 (Epoch 3)** | **77,45%** |
+| **Thời gian train + chấm dev** | **19.471,45 giây** (~5,41 giờ, 1× Tesla T4) |
+| **Số tham số trainable** | **127.011.842** |
+
+- Báo cáo chi tiết & bảng đối chiếu chung: [results/shared_vua_all/README.md](results/shared_vua_all/README.md)
+- File dự đoán chuẩn 6 cột (`admul_row_id, sentence, target_loc, pos, gold, pred`, đủ 50.175 dòng, đã kiểm tra khớp từng dòng với `Traditional_and_Baselines`): [results/shared_vua_all/MelBERT_test_predictions.tsv.gz](results/shared_vua_all/MelBERT_test_predictions.tsv.gz)
+- Bảng tổng hợp chuẩn: [results/shared_vua_all/results.csv](results/shared_vua_all/results.csv)
+
 ## Phân tích lỗi (Error Analysis)
 
 Đã xuất dự đoán đầy đủ từng token cho 2 checkpoint đại diện sát trung bình 5 seeds nhất (**VUA-18 `seed_3`**: F1 = 78,59%, 43.947 token; **VUA-20 `seed_4`**: F1 = 72,60%, 22.196 token), tính ma trận nhầm lẫn, phân rã theo POS, rút 30 mẫu lỗi (15 FP + 15 FN) cho mỗi tập và phân tích 5 nguyên nhân ngôn ngữ/kiến trúc tại:
@@ -85,8 +101,14 @@ MelBERT/
 │   ├── run_bagging.sh                         # Script bagging gốc
 │   └── export_predictions_and_errors.py       # Script xuất dự đoán & thống kê lỗi VUA-18/20
 ├── notebooks/
-│   └── melBERT.ipynb                          # Notebook Kaggle tái lập 5 seeds trên 4 dataset
+│   ├── melBERT.ipynb                          # Notebook Kaggle tái lập 5 seeds trên 4 dataset
+│   └── melbert_vua_all_shared_protocol.ipynb  # Notebook Kaggle chạy giao thức chung VUA_All (seed 4)
 └── results/
+    ├── shared_vua_all/                        # Kết quả chuẩn giao thức chung 50.175 target (seed 4)
+    │   ├── README.md                          # Báo cáo & bảng so sánh trực tiếp trên VUA_All
+    │   ├── MelBERT_test_predictions.tsv.gz    # 50.175 dự đoán chuẩn 6 cột để chấm script chung
+    │   ├── results.csv                        # Chỉ số tổng hợp đồng bộ Traditional_and_Baselines
+    │   └── *.json, metrics_by_pos_test.csv    # Dev history, selection, timing, params, hardware, SHA-256
     ├── error_analysis_MelBERT.md              # Báo cáo phân tích lỗi chi tiết trên VUA-18 & VUA-20
     ├── errors_30_sample_vua18.csv             # 15 FP + 15 FN ngẫu nhiên cố định (VUA-18 seed_3)
     ├── errors_30_sample_vua20.csv             # 15 FP + 15 FN ngẫu nhiên cố định (VUA-20 seed_4)
