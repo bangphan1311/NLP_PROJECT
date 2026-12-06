@@ -1,0 +1,42 @@
+{
+  "verified_targets": 50175,
+  "test_tsv_sha256": "9e8bcb0d687ead4fe38138b849337980161365cedd82faa35006767644d58bfd",
+  "predictions_sha256": "a8e9ae95833ba2b88aac86937b78d81bee42414cc0c9ac7cee491a6c70acfee8",
+  "row_ids": "Unique continuous 0..50174",
+  "all_rows_match_original_test": true,
+  "metrics_recomputed_from_csv": {
+    "n": 50175,
+    "TP": 4902,
+    "FP": 1388,
+    "FN": 1341,
+    "TN": 42544,
+    "precision": 0.7793322734499205,
+    "recall": 0.7851994233541566,
+    "f1": 0.7822548472033831,
+    "accuracy": 0.9456103637269556
+  },
+  "selected_epoch": 8,
+  "best_epoch_metrics_match": true,
+  "data_sha256": {
+    "train.tsv": "ef830629eee39a8aac041728b2a2f27e64d243fb4f6d1183aa3359e7378e5a24",
+    "val.tsv": "3274e54ac38dc34ffda0b98bc6a49330a2354c77b8afbf9cd00726233e761787",
+    "test.tsv": "9e8bcb0d687ead4fe38138b849337980161365cedd82faa35006767644d58bfd"
+  },
+  "shared_prediction_alignment": [
+    {
+      "file": "Traditional_and_Baselines/results/LR-UL_test_predictions.tsv.gz",
+      "sha256": "df1bfe2686882f07610250c528f12ce4774a33861114e113a6f190be3487dfac",
+      "matching_targets": 50175,
+      "other_row_id_base": 1,
+      "admul_row_id_base": 0
+    },
+    {
+      "file": "MelBERT/results/shared_vua_all/MelBERT_test_predictions.tsv.gz",
+      "sha256": "f4ce0e42b8760239bd0ab16728d56a6e962402cfd51c222d5c222bd2751e6379",
+      "matching_targets": 50175,
+      "other_row_id_base": 1,
+      "admul_row_id_base": 0
+    }
+  ],
+  "error_sample_size": 30
+}

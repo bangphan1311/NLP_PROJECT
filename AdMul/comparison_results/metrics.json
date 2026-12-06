@@ -1,0 +1,18 @@
+{
+  "checkpoint_epoch": 8,
+  "selection": "highest dev F1",
+  "metric_scale": "0-1",
+  "positive_label": 1,
+  "row_id_base": 0,
+  "row_order": "Original VUA_All/test.tsv order",
+  "predictions_file": "predictions_test.csv",
+  "predictions_sha256": "a8e9ae95833ba2b88aac86937b78d81bee42414cc0c9ac7cee491a6c70acfee8",
+  "test_tsv_sha256": "9e8bcb0d687ead4fe38138b849337980161365cedd82faa35006767644d58bfd",
+  "metrics": {
+    "n": 50175,
+    "precision": 0.7793322734499205,
+    "recall": 0.7851994233541566,
+    "f1": 0.7822548472033831,
+    "accuracy": 0.9456103637269556
+  }
+}

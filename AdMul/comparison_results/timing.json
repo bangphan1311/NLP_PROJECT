@@ -1,0 +1,11 @@
+{
+  "completed_epochs": 8,
+  "training_loop_seconds": 123946.09153175354,
+  "train_and_evaluation_seconds": 131833.339395838,
+  "residual_seconds": 7887.24786408446,
+  "training_scope": "Wall-clock duration inside train(); includes data loading, forward, backward and optimizer/scheduler updates; excludes evaluation",
+  "residual_scope": "Difference includes dev/test/BSD-test evaluation and surrounding epoch overhead; not pure evaluation timing",
+  "exclusions": "Preprocessing, model initialization, checkpoint saving, session setup/waits and incomplete/replayed epochs",
+  "source_console_sha256": "81f8df699688d86ac1ebb6fd5e32ded342de398e8936b04e5c1ce02ad3b410d0",
+  "history_sha256": "1b7d21ff6e3eacf34a0a50e73b05657b1011192abb6eb1217985f06e3ead115a"
+}

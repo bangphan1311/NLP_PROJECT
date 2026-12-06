@@ -1,0 +1,31 @@
+{
+  "kaggle_output": "https://www.kaggle.com/code/lminhhinlminhhin/vua-all",
+  "download_date": "2026-12-06",
+  "timezone": "Asia/Saigon",
+  "kaggle_output_version": "not recorded",
+  "task": "VUA All",
+  "checkpoint_epoch": 8,
+  "seed": 4,
+  "best_dev_f1": 0.7841532996016793,
+  "checkpoint_selection": "Highest dev F1; test evaluated each epoch but not used for selection",
+  "parameter_count": 184429834,
+  "runtime": {
+    "python": "3.10.14",
+    "torch": "1.13.1+cu116",
+    "transformers": "4.18.0",
+    "numpy": "1.21.3",
+    "tokenizers": "0.12.1",
+    "sklearn": "1.2.2",
+    "cuda": "11.6",
+    "cudnn": 8302,
+    "gpu": "Tesla T4",
+    "devices": 1,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "matmul_tf32": false,
+    "cudnn_tf32": false,
+    "deterministic_algorithms": true
+  },
+  "config": "DATA:\n  data_dir: /kaggle/working/AdMulPaper/data/data\n  max_len: 150\n  plm: /kaggle/working/AdMulPaper/deberta-v3-base\n  wsd_threshold: 3\nMODEL:\n  dropout: 0.0\n  embed_dim: 768\n  num_classes: 2\n  num_tasks: 2\nTRAIN:\n  global_weight: 0.1\n  lambda_hi: 0.8\n  lambda_lo: 0.1\n  local_weight: 0.1\n  lr: 3.0e-05\n  md_class_weight: 4\n  output: /kaggle/working/AdMulPaper/run\n  train_batch_size: 64\n  train_epochs: 8\n  val_batch_size: 64\n  warmup_epochs: 2\n  weight_decay: 0.01\n  wsd_class_weight: 1\n  wsd_weight: 0.2\neval_mode: false\ngpu: '0'\nlog: log_test\nseed: 4\ntask: all\n",
+  "features_sha256": "94dce0b18b671cf265da70188100965b28682d10b1f9739a6c74682005c0778d"
+}

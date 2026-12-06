@@ -23,7 +23,8 @@ Test có **50,175 target token**: 43,932 không ẩn dụ và 6,243 ẩn dụ.
 | Không ẩn dụ (0) | TN = 42,544 | FP = 1,388 |
 | Ẩn dụ (1) | FN = 1,341 | TP = 4,902 |
 
-Ma trận được suy ra từ số mẫu từng lớp và metric đầy đủ trong `commit3/history.json`, không phải từ file dự đoán từng dòng. Tính lại cả bốn metric khớp số gốc với sai số dưới 1e-12.
+Ma trận hiện đã được tính trực tiếp từ [CSV dự đoán đủ 50.175 target](../comparison_results/predictions_test.csv)
+và khớp lịch sử epoch 8 với sai số dưới 1e-12. Xem [kiểm tra đối chiếu](../comparison_results/verification.json).
 
 ## False Positives (predicted metaphor, gold literal)
 
@@ -48,19 +49,26 @@ Hai nhóm lỗi FP/FN gần cân bằng về số lượng, nhưng tỷ lệ b�
 
 ## Ví dụ FP/FN và kiểm tra file dự đoán
 
-**Chưa có file dự đoán từng mẫu của AdMul trong output đã kiểm tra**, nên chưa thể trích 15 FP và 15 FN như báo cáo RoPPT/RNN_HG. Hàm `val()` hiện chỉ trả Accuracy, Precision, Recall và F1; không lưu `val_preds` ra file. Không dùng ví dụ của model khác làm lỗi của AdMul.
+Đã inference lại checkpoint `epoch_08.pt`, không train lại. File CSV có đúng 6 cột
+`admul_row_id, sentence, target_loc, pos, gold, pred`; ID liên tục 0–50174 và mọi target
+khớp `VUA_All/test.tsv` gốc. Đã lấy **15 FP + 15 FN bằng seed 42**, giữ nguyên nhãn và câu nguồn.
 
-Để bổ sung phần này, cần xuất dự đoán từ `epoch_08.pt`, giữ đúng thứ tự test và lưu `row_id`, `target_loc`, `lemma`, `pos`, `sentence`, `gold`, `pred`. Trước khi lấy mẫu, kiểm tra:
+- [Phân tích đầy đủ từng trường hợp và thống kê theo POS](../comparison_results/error_analysis.md).
+- [30 mẫu có câu đầy đủ và nhận xét](../comparison_results/errors_30_sample.csv).
+- [Quy trình lấy mẫu và ID](../comparison_results/sampling_manifest.json).
+- [README, timing và lệnh kiểm tra lại](../comparison_results/README.md).
 
-- Đủ 50,175 dòng; `row_id` duy nhất và liên tục 0–50174.
-- Mỗi dòng khớp câu, từ mục tiêu, vị trí và nhãn thật trong `VUA_All/test.tsv`.
-- Metric và ma trận khớp TP=4902, FP=1388, FN=1341, TN=42544.
-- Lấy 15 FP và 15 FN bằng seed cố định, lưu danh sách mẫu và giải thích từng lỗi.
+Các nhận xét là cách đọc định tính từ ngữ cảnh, không phải bằng chứng về cơ chế suy luận của model.
+Một số gold khó diễn giải từ riêng câu được đánh dấu cần đối chiếu chú giải, không tự sửa nhãn.
 
 ## Tệp minh chứng
 
 - [Kết quả cuối](commit3/result.json), [lịch sử 8 epoch](commit3/history.json), [cấu hình](commit3/config.yaml).
 - [Số mẫu, phân bố nhãn và hash dữ liệu](commit1/data_check.json).
-- [Kiểm tra tính nhất quán của kết quả](commit3/verification.json): đối chiếu log/JSON, chưa chạy inference độc lập từ checkpoint.
+- [Kiểm tra lịch sử](commit3/verification.json): đối chiếu log/JSON của lần train.
+- [Kiểm tra inference và CSV mới](../comparison_results/verification.json): đối chiếu dữ liệu từng dòng và tính lại metric.
 
-Khi so sánh với MelBERT/RoPPT trong repo, cần thống nhất tập token được đánh giá: AdMul hiện dùng 50,175 target test, trong khi hai báo cáo kia ghi 43,947 target. Chưa dùng các điểm này để xếp hạng chung giữa bốn model.
+Các bản tái lập MelBERT/RoPPT cũ dùng 43.947 target. Với kết quả giao thức chung mới,
+đã đối chiếu 50.175 target AdMul với MelBERT và LR-UL. Cần chuẩn hóa ID (AdMul từ 0,
+hai file kia từ 1) trước khi ghép. Việc khớp target không thay thế việc thống nhất mọi giao thức
+hoặc phạm vi đo thời gian giữa các mô hình.

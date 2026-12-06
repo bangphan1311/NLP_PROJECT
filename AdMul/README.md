@@ -134,7 +134,8 @@ Các baseline RNN là mạng nơ-ron, không thay thế thực nghiệm phương
 | Hạng mục | Ghi nhận của lần tái lập VUA All |
 |---|---|
 | Số epoch / seed | 8 / 4 |
-| Thời gian | **36,62 giờ**, tổng thời gian epoch gồm train và các lượt đánh giá |
+| Thời gian vòng lặp train | **34,43 giờ**, tổng 8 dòng `Timing:`; gồm lấy batch và cập nhật model, không gồm đánh giá |
+| Thời gian train + đánh giá | **36,62 giờ**, tổng thời gian epoch gồm train và các lượt đánh giá |
 | Số tham số | **184.429.834**, không gồm optimizer, scheduler và buffer `position_ids` |
 | GPU | **1 Tesla T4**; chỉ dùng GPU 0 |
 | CUDA / Python | 11.6 / 3.10.14 |
@@ -144,7 +145,9 @@ Các baseline RNN là mạng nơ-ron, không thay thế thực nghiệm phương
 
 Thời gian lấy từ tổng trường `seconds` trong [history.json](results/commit3/history.json),
 không bao gồm đầy đủ tải/cài môi trường, chờ giữa phiên, lưu checkpoint và các phiên bị gián đoạn.
-Chưa tách thời gian train thuần hay ghi peak VRAM cho lần train này. Paper dùng RTX 3090;
+Đã trích thời gian vòng lặp train từ log; [timing từng epoch và phạm vi đo](comparison_results/README.md#thời-gian-và-phần-cứng).
+Phần chênh lệch 2,19 giờ gồm đánh giá và chi phí phụ trong epoch, không phải thời gian đánh giá thuần.
+Chưa ghi peak VRAM cho lần train này. Paper dùng RTX 3090;
 chưa có đối chứng để quy chênh lệch điểm cho phần cứng hoặc so sánh tốc độ trực tiếp.
 
 ### Minh chứng và giới hạn
@@ -155,13 +158,16 @@ chưa có đối chứng để quy chênh lệch điểm cho phần cứng hoặ
 - Nguồn Output: [Kaggle VUA All POS](https://www.kaggle.com/code/lminhhinlminhhin/vua-all-pos).
 
 Điểm ALL của lần tính POS khớp điểm epoch 8 đã lưu. Đây mới là một seed nên chưa có khoảng tin cậy
-hoặc kiểm định ý nghĩa thống kê. Notebook POS chưa xuất dự đoán từng mẫu; chưa thể đưa ví dụ FP/FN
-theo POS hay khẳng định nguyên nhân ngôn ngữ của các lỗi từ bảng điểm tổng hợp.
+hoặc kiểm định ý nghĩa thống kê. Đã inference lại epoch 8 và xuất đủ **50.175 dự đoán**;
+[metric từ CSV, timing và minh chứng](comparison_results/README.md),
+[phân tích 15 FP + 15 FN](comparison_results/error_analysis.md).
+Các nhận xét định tính không chứng minh nguyên nhân quyết định của model.
 
-Các báo cáo MelBERT/RoPPT của nhóm hiện ghi **43.947 target test**, còn AdMul/RNN_HG ghi **50.175**.
-Cần đối chiếu câu, vị trí từ, nhãn và cùng tập target trước khi xếp hạng kết quả thực nghiệm chung.
-Phần đối chiếu với paper ở trên chưa đáp ứng đầy đủ yêu cầu chạy mọi phương pháp của nhóm
-và baseline truyền thống trên cùng dữ liệu/split.
+Các kết quả tái lập MelBERT/RoPPT cũ ghi **43.947 target test**. Repo đã có thêm kết quả MelBERT
+và baseline theo giao thức VUA_All **50.175 target**; đã đối chiếu toàn bộ câu, vị trí, POS, nhãn của
+CSV AdMul với dự đoán LR-UL và MelBERT giao thức chung. Xem [verification.json](comparison_results/verification.json).
+ID AdMul bắt đầu từ 0, hai file kia bắt đầu từ 1; cần chuẩn hóa trước khi join.
+Phần đối chiếu paper ở trên không thay thế bảng đánh giá chung đủ mọi mô hình.
 
 ## So sánh kết quả TroFi với paper
 
@@ -204,8 +210,7 @@ F1 gộp dự đoán epoch cuối là **69,59%**, khác trung bình F1 theo fold
 
 ## Các công việc còn lại
 
-- Xuất dự đoán từng mẫu và phân tích lỗi AdMul.
-- Thống nhất dữ liệu, split và metric để so sánh các phương pháp của nhóm.
-- Bổ sung phương pháp truyền thống theo yêu cầu bài tập.
+- Hoàn thiện bảng so sánh đủ mọi mô hình bằng cùng giao thức, chuẩn hóa row ID và phạm vi đo thời gian.
+- Đối chiếu tiêu chí chú giải cho các mẫu lỗi khó; chưa có ablation hoặc nhiều seed để kết luận nguyên nhân.
 
 Dữ liệu, model pretrained và checkpoint được lưu ngoài GitHub. Không đưa thông tin đăng nhập vào repo.

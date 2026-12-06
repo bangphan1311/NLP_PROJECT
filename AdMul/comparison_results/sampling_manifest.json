@@ -1,0 +1,46 @@
+{
+  "seed": 42,
+  "method": "One random.Random(42); sample FP first, then FN; sort each sample by row ID",
+  "population": {
+    "FP": 1388,
+    "FN": 1341
+  },
+  "sample_size_per_class": 15,
+  "ids": {
+    "FP": [
+      1424,
+      1758,
+      1961,
+      6256,
+      7249,
+      8121,
+      9980,
+      14791,
+      16744,
+      18691,
+      28118,
+      37664,
+      39908,
+      42657,
+      45076
+    ],
+    "FN": [
+      1387,
+      5544,
+      10400,
+      11789,
+      11943,
+      13231,
+      18261,
+      28183,
+      32529,
+      35964,
+      38069,
+      39739,
+      41994,
+      42407,
+      44966
+    ]
+  },
+  "predictions_sha256": "a8e9ae95833ba2b88aac86937b78d81bee42414cc0c9ac7cee491a6c70acfee8"
+}
