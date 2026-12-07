@@ -47,3 +47,54 @@ Every difference below is listed explicitly. None affect the model's math or dat
   approximating the tail of the original 3-epoch schedule)
 - Channel stays in [0,1] EMA teacher updates (unchanged); no changes to data, model or loss
 - Final: dev F1 0.7437, test P 0.7820 / R 0.7269 / F1 0.7534 (paper: P 80.0 / R 78.2 / F1 79.1)
+
+## Team protocol switch: VUA_All (2026-12-06)
+9. Data source: AdMul official `VUA_All` (Findings of ACL 2023, SilasTHU/AdMul,
+   Drive id `12grrfN1BJOcU6ClH4yJxJSymvaF9DY4j`), SHA-256 of the three TSVs:
+   train `ef830629...`, val `3274e54a...`, test `9e8bcb0d...`.
+   Rows: 116,622 / 38,628 / 50,175 targets, labels 1/0, columns
+   `target_loc, lemma, pos, sentence, label`.
+10. `scripts/make_vua_all_tsv.py`: converts AdMul TSVs to RoPPT's
+    `index, label, sentence, POS, w_index` layout. Synthetic per-row `index`
+    (RoPPT drops it after writing `.raw`; `w_index` is the real target index).
+11. `data_spacy_vua.py`: memoizes spaCy calls by text (`lru_cache`). The authors
+    re-parse one sentence per target row (~205k parses of ~10.5k distinct
+    sentences); token counts now use `nlp.tokenizer` (identical count, no model
+    forward). Outputs are byte-identical in structure; full parse took ~17 min CPU.
+    Verified 0 dropped rows and 0 mismatches in sentence/index/POS/label/aspect
+    between the generated JSONs and the TSVs.
+12. `datasets.py`: added `vua_all` dataset key -> `data/VUA_All/*_rospacy.json`;
+    `main.py`: added `vua_all` to the train/eval/save task-name lists.
+13. `main.py` prediction dump now writes `idx, pred, gold, ori_index, ori_pos,
+    ori_aspect, ori_sentence` (unrolled order == test.tsv order for data we parse
+    ourselves). `scripts/make_team_predictions.py` builds the shared format
+    `admul_row_id, sentence, target_loc, pos, gold, pred` and asserts alignment.
+
+## VUA_All run config (team protocol)
+- `--task_name vua_all --dataset_name vua_all --data_dir data/VUA_All
+  --model_type MELBERT_GAT --bert_model roberta-base --class_weight 3
+  --num_train_epoch 3 --warmup_epoch 2 --train_batch_size 16 --eval_batch_size 4
+  --learning_rate 3e-5 --seed 4` (fresh run, paper hyperparameters otherwise)
+- Checkpoint = best dev F1; final test = reload best-dev checkpoint, evaluate all
+  50,175 targets, dump predictions in test.tsv order.
+14. **Batch-order bug found while building the team prediction file**: the authors'
+    `my_collate_melbert` sorts every batch by sentence length and never unsorts.
+    Metrics were always correct (logits and labels were sorted together), but any
+    per-example dump mapped predictions to the wrong sentences inside each batch
+    (batch size 4 for eval). Fixed by carrying the dataset index through
+    `__getitem__`/collate and scattering predictions/labels back to original order
+    before `compute_metrics` and the dump. Verified on a 300-row subset: 100% of
+    dumped `gold`/`ori_*` fields match the source TSV.
+    NOTE: the earlier VUA-18 `predictions_test.tsv` (commit 0433bba) predates this
+    fix, so its rows are permuted within groups of 4; its logged metrics (F1 75.34)
+    are unaffected. The VUA_All run replaces it under the team protocol.
+15. `run_classifier_dataset_utils.all_metrics` also returns `tn/fp/fn/tp` so the dev
+    log carries the confusion counts required by the team's `dev_history.json`.
+16. Shared-protocol bundle: `scripts/build_shared_vua_all_results.py` turns the run
+    log + prediction dump into `results/shared_vua_all/` with the same files as
+    `MelBERT/results/shared_vua_all/` (results.csv, metrics_by_pos_test.csv with all
+    POS, roppt_dev_history.json, selection.json, train_dev_seconds.json,
+    trainable_parameters.json, config.json, hardware.json, inputs.json,
+    RoPPT_test_predictions.tsv.gz). The Colab notebook
+    `notebooks/roppt_vua_all_shared_protocol.ipynb` reproduces the run and writes
+    `env.json` for `hardware.json`.

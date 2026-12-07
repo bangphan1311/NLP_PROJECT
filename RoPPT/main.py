@@ -118,7 +118,7 @@ def main():
     print('data loaded!')
 
     ########### Training ###########
-    if args.do_train and args.task_name in ['vua18', 'vua20', 'sample', 'trofi', 'mohx']:
+    if args.do_train and args.task_name in ['vua18', 'vua20', 'sample', 'trofi', 'mohx', 'vua_all']:
         print('do train!')
         args.train_batch_size = args.per_gpu_train_batch_size
         train_sampler = RandomSampler(train_dataset)
@@ -155,13 +155,13 @@ def main():
     # Load trained model
     if "saves" in args.bert_model:
         model = load_trained_model(args, model, tokenizer)
-    elif args.task_name in ['vua18', 'vua20', 'sample'] and os.path.exists(os.path.join(args.log_dir, WEIGHTS_NAME)):
+    elif args.task_name in ['vua18', 'vua20', 'sample', 'vua_all'] and os.path.exists(os.path.join(args.log_dir, WEIGHTS_NAME)):
         # DEVIATION NOTE: reload best-dev checkpoint before final test inference
         model = load_trained_model(args, model, tokenizer)
 
     ########### Inference ###########
     # VUA-18 / VUA-20
-    if (args.do_eval or args.do_test) and task_name in ['vua18', 'vua20', 'sample', 'trofi', 'mohx']:
+    if (args.do_eval or args.do_test) and task_name in ['vua18', 'vua20', 'sample', 'trofi', 'mohx', 'vua_all']:
         # if test data is genre or POS tag data
         print('do eval!')
         if ("genre" in args.data_dir) or ("pos" in args.data_dir):
@@ -313,7 +313,7 @@ def run_train(
                 # DEVIATION NOTE: original only saved when task_name == 'vua' (a dataset
                 # name that does not exist in this repo's loaders); vua18/vua20 checkpoints
                 # were never saved. Save on best dev f1 instead.
-                if args.task_name in ["vua", "vua18", "vua20", "sample"]:
+                if args.task_name in ["vua", "vua18", "vua20", "sample", "vua_all"]:
                     save_model(args, model, tokenizer)
             if args.task_name == "trofi" or args.task_name == "mohx" :
                 save_model(args, model, tokenizer)
@@ -334,6 +334,7 @@ def run_eval(args, logger, model, eval_dataloader, task_name, all_guids=None, re
     pred_guids = []
     idx=0
     idxs=[]
+    uids=[]
     out_label_ids = None
 
     for eval_batch in tqdm(eval_dataloader, desc="Evaluating"):
@@ -351,6 +352,7 @@ def run_eval(args, logger, model, eval_dataloader, task_name, all_guids=None, re
             dep_tags = eval_batch[7]
             target_mask = eval_batch[0]
             neighbor_mask = eval_batch[17]
+            uids.append(eval_batch[19].detach().cpu().numpy())
         else:
             input_ids, input_mask, segment_ids, label_ids, idx = eval_batch
 
@@ -393,6 +395,15 @@ def run_eval(args, logger, model, eval_dataloader, task_name, all_guids=None, re
     eval_loss = eval_loss / nb_eval_steps
     preds = preds[0]
     preds = np.argmax(preds, axis=1)
+    # DEVIATION NOTE: my_collate_melbert sorts every batch by text length; undo it
+    # here so predictions/labels/dump follow dataset (== test.tsv) order.
+    if uids:
+        uids = np.concatenate(uids)
+        restored_preds = np.empty_like(preds)
+        restored_preds[uids] = preds
+        restored_labels = np.empty_like(out_label_ids)
+        restored_labels[uids] = out_label_ids
+        preds, out_label_ids = restored_preds, restored_labels
     print(preds, out_label_ids)
 
     # compute metrics
@@ -407,12 +418,14 @@ def run_eval(args, logger, model, eval_dataloader, task_name, all_guids=None, re
     if dump_path:
         data = eval_dataloader.dataset.data
         with open(dump_path, "w", encoding="utf-8") as f:
-            f.write("idx\tpred\tgold\ttarget\tsentence\n")
+            f.write("idx\tpred\tgold\tori_index\tori_pos\tori_aspect\tori_sentence\n")
             for i in range(len(preds)):
                 item = data[i] if i < len(data) else {}
-                target = str(item.get("aspect", "")).replace("\t", " ")
-                sent = " ".join(str(item.get("sentence", "")).split())
-                f.write(f"{i}\t{int(preds[i])}\t{int(out_label_ids[i])}\t{target}\t{sent}\n")
+                sent = " ".join(str(item.get("ori_sentence", "")).split())
+                f.write("{}\t{}\t{}\t{}\t{}\t{}\t{}\n".format(
+                    i, int(preds[i]), int(out_label_ids[i]),
+                    item.get("ori_index", ""), item.get("ori_pos", ""),
+                    item.get("ori_aspect", ""), sent))
 
 
     if return_preds:

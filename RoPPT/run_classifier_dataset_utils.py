@@ -21,6 +21,7 @@ import csv
 import logging
 import os
 import sys
+from collections import Counter
 import torch
 
 from scipy.stats import pearsonr, spearmanr, truncnorm
@@ -637,11 +638,18 @@ def all_metrics(preds, labels):
     f1 = f1_score(y_true=labels, y_pred=preds)
     pre = precision_score(y_true=labels, y_pred=preds)
     rec = recall_score(y_true=labels, y_pred=preds)
+    # DEVIATION NOTE: also return the confusion counts (team results format).
+    c = Counter(zip(labels, preds))
+    tn, fp, fn, tp = [c[k] for k in [(0, 0), (0, 1), (1, 0), (1, 1)]]
     return {
         "acc": acc,
         "precision": pre,
         "recall": rec,
         "f1": f1,
+        "tn": tn,
+        "fp": fp,
+        "fn": fn,
+        "tp": tp,
     }
 
 

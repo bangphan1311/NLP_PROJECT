@@ -1,0 +1,10 @@
+{
+  "source_gdrive_id": "12grrfN1BJOcU6ClH4yJxJSymvaF9DY4j",
+  "VUA_All_sha256": {
+    "train.tsv": "ef830629eee39a8aac041728b2a2f27e64d243fb4f6d1183aa3359e7378e5a24",
+    "val.tsv": "3274e54ac38dc34ffda0b98bc6a49330a2354c77b8afbf9cd00726233e761787",
+    "test.tsv": "9e8bcb0d687ead4fe38138b849337980161365cedd82faa35006767644d58bfd"
+  },
+  "roppt_repo_url": "https://github.com/MajiBear000/RoPPT.git",
+  "roppt_repo_commit": "f29e1f2833bfdef832ff2a32ad80c50f334fd6ff"
+}

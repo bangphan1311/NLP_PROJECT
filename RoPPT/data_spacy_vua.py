@@ -3,11 +3,29 @@ import json
 import os
 import re
 import sys
+from functools import lru_cache
 
 import spacy
 from tqdm import tqdm
 
 MODELS_DIR = 'data/models'
+
+# DEVIATION NOTE: the authors re-parse every target row (one row per target token),
+# so VUA-All would issue ~205k parses of only ~10k distinct sentences. Cache the
+# spaCy calls by text; results are identical, the run just finishes in ~1h on CPU.
+_parser = None
+
+
+@lru_cache(maxsize=None)
+def parse_formatted(text):
+    return dependencies2format(_parser(text))
+
+
+@lru_cache(maxsize=None)
+def token_piece_count(text):
+    # Only the tokenizer is needed here; the full pipeline would run a transformer
+    # forward per token (millions of calls) without changing the token count.
+    return len(_parser.tokenizer(text))
 
 
 def parse_args():
@@ -74,17 +92,16 @@ def get_sentence(text, aspect, sentiment, ori_sentence, ori_index, ori_pos, pars
         elif i == to:
             t_to = index - 1
             break
-        index += len(parser(token))
+        index += token_piece_count(token)
     if t_to < t_frm:
-        t_to = len(parser(sentence['sentence']))-1
+        t_to = token_piece_count(sentence['sentence'])-1
     #print(frm, to,'$$$$$$$', t_frm, t_to)
     sentence['from_to'] = [[t_frm, t_to]]
     return sentence
 
 def get_dependencies(file_path, predictor):
-    docs = text2docs(file_path, predictor)
-    sentences = [dependencies2format(doc) for doc in docs]
-    return sentences
+    # DEVIATION NOTE: text2docs already returns dependencies2format output (cached).
+    return text2docs(file_path, predictor)
 
 def text2docs(file_path, parser):
     '''
@@ -98,7 +115,7 @@ def text2docs(file_path, parser):
         break
     print('Predicting dependency information...')
     for i in tqdm(range(len(sentences))):
-        docs.append(parser(str(sentences[i])))
+        docs.append(parse_formatted(str(sentences[i])))
         
     return docs
 
@@ -159,7 +176,9 @@ def syntaxInfo2json(sentences, sentences_with_dep, file_name):
 def main():
     args = parse_args()
 
+    global _parser
     parser = spacy.load("en_core_web_trf")
+    _parser = parser
     print('predictor loaded!')
 
     train_file = os.path.join(args.data_path, 'train.raw')

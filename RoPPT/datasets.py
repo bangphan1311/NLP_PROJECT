@@ -96,6 +96,12 @@ def get_dataset(dataset_name):
     verb18_test = 'data/VUA/test_spacy.json'
     verb18_val = 'data/VUA/val_spacy.json'
 
+    # DEVIATION NOTE (team protocol): AdMul VUA_All split, parsed with this repo's
+    # data_transform_vua.py + data_spacy_vua.py into *_rospacy.json.
+    vua_all_train = 'data/VUA_All/train_rospacy.json'
+    vua_all_test = 'data/VUA_All/test_rospacy.json'
+    vua_all_val = 'data/VUA_All/val_rospacy.json'
+
     vua20_train = 'data/VUA20/train_rospacy.json'
     vua20_test = 'data/VUA20/test_rospacy.json'
     vua20_val = 'data/VUA20/val_rospacy.json'
@@ -113,11 +119,11 @@ def get_dataset(dataset_name):
     sample_val = 'data_sample/VUA/val_rospacy.json'
 
     ds_train = {'rest': rest_train, 'vua18': vua18_train, 'vua20':vua20_train, 'trofi': vua20_train, 'mohx':vua20_train,
-            'verb18': verb18_train, 'verb20': verb20_train, 'sample':sample_train, 'laptop': laptop_train, 'twitter': twitter_train}
+            'verb18': verb18_train, 'verb20': verb20_train, 'sample':sample_train, 'vua_all': vua_all_train, 'laptop': laptop_train, 'twitter': twitter_train}
     ds_test = {'rest': rest_test, 'vua18': vua18_test, 'vua20':vua20_test, 'trofi': trofi_test, 'mohx': mohx_test,
-            'verb18': verb18_test, 'verb20': verb20_test, 'sample': sample_test,'laptop': laptop_test, 'twitter': twitter_test}
+            'verb18': verb18_test, 'verb20': verb20_test, 'sample': sample_test, 'vua_all': vua_all_test,'laptop': laptop_test, 'twitter': twitter_test}
     ds_val = {'rest': rest_test, 'vua18': vua18_val, 'vua20':vua20_val, 'trofi': trofi_test, 'mohx': mohx_test,
-            'verb18': verb18_val,'verb20': verb20_val, 'sample':sample_val, 'laptop': laptop_test, 'twitter': twitter_test}
+            'verb18': verb18_val,'verb20': verb20_val, 'sample':sample_val, 'vua_all': vua_all_val, 'laptop': laptop_test, 'twitter': twitter_test}
 
     train = list(read_sentence_depparsed(ds_train[dataset_name]))
     logger.info('# Read %s Train set: %d', dataset_name, len(train))
@@ -643,7 +649,10 @@ class ASBA_Depparsed_Dataset(Dataset):
                 bert_items = e['input_ids'], e['word_indexer'], e['input_aspect_ids'], e['aspect_indexer'], e['input_cat_ids'], e['segment_ids'], e['aspect_segment'], e['attention_mask'], e['aspect_attention'], e['neighbor_mask']
                 items_tensor = tuple(torch.tensor(t) for t in bert_items)
                 items_tensor += tuple(torch.tensor(t) for t in items)
-            
+                # DEVIATION NOTE: carry the dataset index so eval can undo the
+                # length sort in my_collate_melbert and dump predictions in order.
+                items_tensor += (idx,)
+
         return items_tensor
 
     def first_mask(self, i):
@@ -896,8 +905,9 @@ def my_collate_melbert(batch):
 
     Process bert feature
     '''
-    input_ids, word_indexer, input_aspect_ids, aspect_indexer,input_cat_ids,segment_ids, aspect_segment, attention_mask, aspect_attention, neighbor_mask, dep_tag_ids, pos_class, text_len, aspect_len, sentiment, dep_rel_ids, dep_heads, aspect_positions, dep_dir_ids = zip(        
+    input_ids, word_indexer, input_aspect_ids, aspect_indexer,input_cat_ids,segment_ids, aspect_segment, attention_mask, aspect_attention, neighbor_mask, dep_tag_ids, pos_class, text_len, aspect_len, sentiment, dep_rel_ids, dep_heads, aspect_positions, dep_dir_ids, uid = zip(        
             *batch)
+    uid = torch.tensor(uid)
     text_len = torch.tensor(text_len)
     aspect_len = torch.tensor(aspect_len)
     sentiment = torch.tensor(sentiment)
@@ -948,8 +958,9 @@ def my_collate_melbert(batch):
     sentiment = sentiment[sorted_idx]
     dep_rel_ids = dep_rel_ids[sorted_idx]
     dep_heads = dep_heads[sorted_idx]
+    uid = uid[sorted_idx]
     #sentence = sentence[sorted_idx]
 
-    return input_ids, word_indexer, input_aspect_ids, aspect_indexer,input_cat_ids,segment_ids, dep_tag_ids, pos_class, text_len, aspect_len, sentiment, dep_rel_ids, dep_heads, aspect_positions, dep_dir_ids, attention_mask, aspect_attention, neighbor_mask, aspect_segment #, sentence
+    return input_ids, word_indexer, input_aspect_ids, aspect_indexer,input_cat_ids,segment_ids, dep_tag_ids, pos_class, text_len, aspect_len, sentiment, dep_rel_ids, dep_heads, aspect_positions, dep_dir_ids, attention_mask, aspect_attention, neighbor_mask, aspect_segment, uid #, sentence
 
 

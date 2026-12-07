@@ -4,6 +4,16 @@
 - Phạm vi Deadline 1: đọc paper, dựng môi trường, chuẩn bị dữ liệu VUA-18, chạy full train, chọn checkpoint bằng dev, đánh giá toàn bộ test.
 - Kết quả tóm tắt: dev F1 **0.7437** (epoch 3); test all-POS **P 78.20 / R 72.69 / F1 75.34** (paper: P 80.0 / R 78.2 / F1 79.1).
 
+## Giao thức chung VUA_All (Deadline 2)
+
+RoPPT cũng đã chạy theo giao thức so sánh chung trên đúng ba file `VUA_All` của AdMul
+(116.622 / 38.628 / 50.175 target, `seed = 4`, chọn checkpoint bằng dev F1, đánh giá
+toàn bộ test). Kết quả và minh chứng nằm tại
+[`results/shared_vua_all/`](results/shared_vua_all/README.md):
+
+- Test: **P 79,89 / R 75,27 / F1 77,51 / Acc 94,57**; best dev F1 **77,76** (epoch 3).
+- Train + dev **7.234 giây** (~2,01 giờ) trên Tesla T4, **127.049.474** tham số trainable.
+
 ## Dữ liệu
 
 - Dùng split VUA-18 gốc của tác giả (đã tiền xử lý spaCy sẵn: `*_rospacy.json`), tải từ link trong README repo gốc (Google Drive, mục `VUA18`).
