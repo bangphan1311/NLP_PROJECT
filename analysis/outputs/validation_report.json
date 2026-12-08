@@ -1,0 +1,51 @@
+{
+  "expected_targets": 50175,
+  "models": {
+    "AdMul": {
+      "rows": 50175,
+      "original_id_offset": 0,
+      "aligned": true,
+      "mismatches": {}
+    },
+    "MelBERT": {
+      "rows": 50175,
+      "original_id_offset": 1,
+      "aligned": true,
+      "mismatches": {}
+    },
+    "RoPPT": {
+      "rows": 50175,
+      "original_id_offset": 1,
+      "aligned": true,
+      "mismatches": {}
+    },
+    "RNN_HG": {
+      "rows": 50175,
+      "original_id_offset": 1,
+      "aligned": true,
+      "mismatches": {}
+    },
+    "LR-UL": {
+      "rows": 50175,
+      "original_id_offset": 1,
+      "aligned": true,
+      "mismatches": {}
+    },
+    "LR-UL+WordNet+CCDB": {
+      "rows": 50175,
+      "original_id_offset": 1,
+      "aligned": true,
+      "mismatches": {}
+    },
+    "RNN_ELMo": {
+      "rows": 50175,
+      "original_id_offset": 1,
+      "aligned": true,
+      "mismatches": {}
+    }
+  },
+  "problems": [],
+  "duplicate_alignment_keys_in_reference": 56,
+  "unique_sentence_texts": 2679,
+  "status": "PASS"
+}
