@@ -1,0 +1,37 @@
+{
+    "source": "C:\\Users\\HP VICTUS\\Downloads\\admul_data_source\\data\\VUA_All\\test.tsv",
+    "source_sha256": "9e8bcb0d687ead4fe38138b849337980161365cedd82faa35006767644d58bfd",
+    "target_instances": 50175,
+    "models": [
+        "AdMul",
+        "MelBERT",
+        "RoPPT",
+        "RNN_HG",
+        "LR-UL",
+        "LR-UL+WordNet+CCDB",
+        "RNN_ELMo"
+    ],
+    "alignment": {
+        "AdMul": "PASS",
+        "MelBERT": "PASS",
+        "RoPPT": "PASS",
+        "RNN_HG": "PASS",
+        "LR-UL": "PASS",
+        "LR-UL+WordNet+CCDB": "PASS",
+        "RNN_ELMo": "PASS"
+    },
+    "prediction_sha256": {
+        "AdMul": "a8e9ae95833ba2b88aac86937b78d81bee42414cc0c9ac7cee491a6c70acfee8",
+        "MelBERT": "f4ce0e42b8760239bd0ab16728d56a6e962402cfd51c222d5c222bd2751e6379",
+        "RoPPT": "76301b8c2e971b1b9bf49f9ecf7adfbeb8a8b71c9e768c1efc5d451ea2e32ca2",
+        "RNN_HG": "198bb676a1e5c23869023c1a545535ea48ba61adb3b92af57c60cfb92120df06",
+        "LR-UL": "df1bfe2686882f07610250c528f12ce4774a33861114e113a6f190be3487dfac",
+        "LR-UL+WordNet+CCDB": "effb463aea28f0e3e39cf98b092f373963e7f1f2f69546415aab6cecdb55e567",
+        "RNN_ELMo": "1a74cb7004796c929f45e90999aa46a01f9dc2bfbb840163b0957045cb1f3e05"
+    },
+    "common_errors": 649,
+    "all_models_missed_metaphor": 333,
+    "all_models_false_metaphor": 316,
+    "target_word_extraction": "sentence.split()[target_loc] from the original VUA-All test TSV",
+    "context_window_tokens_each_side": 5
+}
