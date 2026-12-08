@@ -224,9 +224,4 @@ Các phân tích này chỉ nên được bổ sung khi đã có dữ liệu ngu
 - Việc xác định từ đích để phân tích định tính phải tuân theo quy ước
   tokenization và vị trí target của dữ liệu VUA gốc.
 
-Nguyên tắc chung: ưu tiên những phân tích có dữ liệu nguồn rõ ràng,
-định nghĩa có thể bảo vệ và kết quả có ý nghĩa đối với câu hỏi nghiên cứu.
-Không bổ sung chỉ số chỉ nhằm tăng số lượng bảng trong báo cáo.
-'@ | Set-Content -Path .\analysis\README.md -Encoding UTF8
 
-Write-Host "Da cap nhat README tieng Viet: analysis\README.md" -ForegroundColor Green
