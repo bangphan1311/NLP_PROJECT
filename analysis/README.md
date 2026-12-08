@@ -1,227 +1,192 @@
-﻿
-# PHÂN TÍCH SO SÁNH CHUNG TRÊN VUA-ALL
+﻿# PHÂN TÍCH SO SÁNH CHUNG TRÊN VUA-ALL
 
-## 1. Mục đích
+## 1. Phạm vi và mục tiêu
 
-Thư mục này chứa các script và kết quả phân tích phục vụ Giai đoạn 2
-(so sánh chung bảy mô hình phát hiện ẩn dụ).
+Thư mục `analysis/` chứa mã nguồn và kết quả phân tích phục vụ **Giai đoạn 2 – so sánh chung bảy mô hình** phát hiện ẩn dụ ở cấp độ từ trên cùng tập kiểm tra VUA-All.
 
-Mục tiêu là đánh giá bảy mô hình trên cùng tập kiểm tra VUA-All,
-gồm 50.175 vị trí từ đích (target instances).
+Bảy hệ thống được so sánh:
 
-Phần phân tích này độc lập với Giai đoạn 1 (tái lập ba bài báo
-MelBERT, RoPPT và AdMul trên các bộ dữ liệu và giao thức tương ứng).
+- LR-UL
+- LR-UL + WordNet + CCDB
+- RNN_ELMo
+- RNN_HG
+- MelBERT
+- RoPPT
+- AdMul
 
-Đơn vị đánh giá trong Giai đoạn 2 là từng target instance.
-Nhãn 1 biểu thị ẩn dụ (metaphor), nhãn 0 biểu thị không ẩn dụ
-(non-metaphor).
+Tập kiểm tra chung có **50.175 target instances**. Đơn vị đánh giá là từng vị trí từ đích; nhãn `1` là metaphor và nhãn `0` là non-metaphor.
 
-## 2. Nguồn dữ liệu dự đoán
+Phân tích trong thư mục này độc lập với **Giai đoạn 1 – reproduction** của ba paper MelBERT, RoPPT và AdMul. RNN_HG chỉ thuộc phép so sánh chung ở Giai đoạn 2, không phải paper reproduction thứ tư.
 
-Bảy file dự đoán được sử dụng:
+Mục tiêu của pipeline:
 
-| Mô hình            | Đường dẫn file dự đoán                                                    |
-| ------------------ | ------------------------------------------------------------------------- |
-| AdMul              | `AdMul/comparison_results/predictions_test.csv`                           |
-| MelBERT            | `MelBERT/results/shared_vua_all/MelBERT_test_predictions.tsv.gz`          |
-| RoPPT              | `RoPPT/results/shared_vua_all/RoPPT_test_predictions.tsv.gz`              |
-| RNN_HG             | `RNN_HG/comparison_results/RNN_HG_test_predictions.tsv.gz`                |
-| LR-UL              | `Traditional_and_Baselines/results/LR-UL_test_predictions.tsv.gz`         |
-| LR-UL+WordNet+CCDB | `Traditional_and_Baselines/results/LR-UL-WN-CCDB_test_predictions.tsv.gz` |
-| RNN_ELMo           | `Traditional_and_Baselines/results/RNN_ELMo_test_predictions.tsv.gz`      |
+1. Kiểm tra bảy file dự đoán có cùng tập target và có thể so sánh trực tiếp hay không.
+2. Tính lại metric từ prediction files thay vì nhập số thủ công.
+3. Khảo sát khác biệt hiệu quả theo POS và độ dài câu.
+4. Xác định các target mà cả bảy mô hình cùng dự đoán sai.
+5. Kiểm chứng những trường hợp lỗi chung với dữ liệu VUA-All nguồn, sau đó chọn mẫu phục vụ phân tích định tính.
 
-Các trường dữ liệu chính trong file dự đoán:
+Các script chỉ phân tích prediction đã lưu; **không huấn luyện lại mô hình và không yêu cầu GPU**.
 
-- `admul_row_id`: mã định danh của target instance.
-- `sentence`: câu chứa target.
-- `target_loc`: vị trí target theo quy ước của dữ liệu nguồn.
-- `pos`: từ loại của target.
-- `gold`: nhãn thực tế.
-- `pred`: nhãn dự đoán của mô hình.
+## 2. Nguồn prediction của bảy mô hình
+
+| Mô hình | File dự đoán |
+|---|---|
+| AdMul | `AdMul/comparison_results/predictions_test.csv` |
+| MelBERT | `MelBERT/results/shared_vua_all/MelBERT_test_predictions.tsv.gz` |
+| RoPPT | `RoPPT/results/shared_vua_all/RoPPT_test_predictions.tsv.gz` |
+| RNN_HG | `RNN_HG/comparison_results/RNN_HG_test_predictions.tsv.gz` |
+| LR-UL | `Traditional_and_Baselines/results/LR-UL_test_predictions.tsv.gz` |
+| LR-UL + WordNet + CCDB | `Traditional_and_Baselines/results/LR-UL-WN-CCDB_test_predictions.tsv.gz` |
+| RNN_ELMo | `Traditional_and_Baselines/results/RNN_ELMo_test_predictions.tsv.gz` |
+
+Các trường cốt lõi: `admul_row_id`, `sentence`, `target_loc`, `pos`, `gold`, `pred`.
 
 ## 3. Căn chỉnh dữ liệu và quy ước ID
 
-File dự đoán của AdMul sử dụng `admul_row_id` bắt đầu từ 0.
-Sáu mô hình còn lại sử dụng ID bắt đầu từ 1.
+File AdMul sử dụng ID bắt đầu từ `0`; sáu file còn lại sử dụng ID bắt đầu từ `1`. Khi kiểm tra và so sánh, ID AdMul được chuẩn hóa sang hệ thống ID chung từ `1` đến `50.175`.
 
-Trong quá trình phân tích, ID của AdMul được chuẩn hóa sang
-hệ thống ID chung từ 1 đến 50.175.
+ID này định danh **target instance**, không phải câu. Việc căn chỉnh giữa các mô hình dựa trên ID đã chuẩn hóa và kiểm tra chéo các trường `sentence`, `target_loc`, `pos`, `gold`.
 
-Đây là ID của từng target instance, không phải ID của câu.
+Không dùng riêng `sentence + target_loc` làm khóa ghép vì tổ hợp này có thể trùng lặp. Cũng không tự suy ra target word từ prediction file nếu chưa đối chiếu quy ước tokenization và vị trí target của dữ liệu nguồn.
 
-Việc căn chỉnh giữa các mô hình được kiểm tra dựa trên ID đã chuẩn hóa
-và các trường dữ liệu chung:
+Ở bước kiểm chứng/làm giàu tại Mục 5, target word chỉ được trích xuất sau khi đối chiếu từng bản ghi prediction với file VUA-All test nguồn.
 
-- `sentence`
-- `target_loc`
-- `pos`
-- `gold`
+## 4. Phân tích định lượng trên shared benchmark
 
-Không sử dụng riêng tổ hợp `sentence + target_loc` làm khóa ghép,
-vì các giá trị này có thể xuất hiện trùng lặp trong dữ liệu.
+### 4.1. `validate_shared_predictions.py`
 
-`target_loc` được giữ nguyên theo file dự đoán. Không tự xác định
-từ đích bằng cách lấy `sentence.split()[target_loc]`, bởi cách đánh
-chỉ số token trong dữ liệu nguồn cần được xác minh trước.
+**Mục đích:** xác minh bảy prediction files thuộc cùng một tập đánh giá và có thể so sánh trực tiếp.
 
-## 4. Các script phân tích
+Kiểm tra file tồn tại, số lượng 50.175 target, ID duy nhất/hợp lệ, nhãn nhị phân và sự nhất quán của `sentence`, `target_loc`, `pos`, `gold` giữa các mô hình.
 
-### 4.1. validate_shared_predictions.py
+**Output:** `outputs/validation_report.json`
 
-**Mục đích:** Kiểm tra tính nhất quán và khả năng so sánh của bảy file
-dự đoán.
+### 4.2. `compute_metrics.py`
 
-Các nội dung kiểm tra:
+**Mục đích:** tính lại kết quả đánh giá từ prediction files.
 
-- Bảy file dự đoán có tồn tại hay không.
-- Mỗi mô hình có đúng 50.175 target hay không.
-- ID có duy nhất và nằm trong phạm vi hợp lệ hay không.
-- Nhãn gold và pred có thuộc tập giá trị nhị phân {0, 1} hay không.
-- Các trường sentence, target_loc, pos và gold có căn chỉnh giữa
-  các mô hình hay không.
+Các chỉ số gồm Precision, Recall, F1-score, Accuracy và confusion matrix (TP, FP, FN, TN). Lớp dương là metaphor (`1`).
 
-**File kết quả:** `outputs/validation_report.json`
+**Output:** `outputs/metrics.json`
 
-### 4.2. compute_metrics.py
+### 4.3. `analyze_pos.py`
 
-**Mục đích:** Tính lại các chỉ số đánh giá từ dự đoán gốc của từng mô hình.
+**Mục đích:** khảo sát hiệu quả theo từng từ loại (POS).
 
-Các chỉ số:
+Kết quả gồm số target, số gold metaphor, số dự đoán metaphor, Precision, Recall và F1-score theo từng mô hình và POS. Các POS có ít mẫu positive cần được diễn giải thận trọng. F1 bằng 0 khi POS không có gold positive không đồng nghĩa mô hình thất bại trên một nhóm metaphor có dữ liệu đánh giá.
 
-- Precision
-- Recall
-- F1-score
-- Accuracy
-- TP, FP, FN, TN
-- Số lượng và tỷ lệ target được dự đoán là ẩn dụ
+**Output:** `outputs/metrics_by_pos.csv`
 
-Lớp dương (positive class) là lớp ẩn dụ, có nhãn 1.
+### 4.4. `analyze_common_errors.py`
 
-**File kết quả:** `outputs/metrics.json`
+**Mục đích:** xác định các target mà cả bảy mô hình đều dự đoán sai và thống kê theo POS.
 
-### 4.3. analyze_pos.py
+- **Shared false negatives (FN):** `gold = 1`, cả bảy mô hình đều dự đoán `0`.
+- **Shared false positives (FP):** `gold = 0`, cả bảy mô hình đều dự đoán `1`.
 
-**Mục đích:** Phân tích hiệu quả của các mô hình theo từng từ loại
-(Part of Speech - POS).
+Số lượng lỗi chung là cơ sở chọn trường hợp xem xét sâu hơn; riêng số lượng này không chứng minh nguyên nhân ngôn ngữ học hay giới hạn kiến trúc.
 
-Các chỉ số được tính cho từng mô hình và từng POS:
-
-- Số lượng target.
-- Số lượng target được gán nhãn ẩn dụ trong gold.
-- Số lượng target được mô hình dự đoán là ẩn dụ.
-- Precision, Recall và F1-score.
-
-Các POS có rất ít mẫu ẩn dụ cần được diễn giải thận trọng.
-F1 bằng 0 ở POS không có mẫu ẩn dụ trong gold không có nghĩa là
-mô hình thất bại trong việc nhận diện ẩn dụ ở POS đó.
-
-**File kết quả:** `outputs/metrics_by_pos.csv`
-
-### 4.4. analyze_common_errors.py
-
-**Mục đích:** Xác định các target mà cả bảy mô hình đều dự đoán sai,
-qua đó tìm cơ sở cho phân tích lỗi định tính.
-
-Hai loại lỗi chung được phân biệt:
-
-- Bỏ sót ẩn dụ (shared false negatives): gold = 1 nhưng cả bảy
-  mô hình đều dự đoán 0.
-- Nhận nhầm ẩn dụ (shared false positives): gold = 0 nhưng cả bảy
-  mô hình đều dự đoán 1.
-
-Script cũng thống kê số lượng lỗi chung theo từng POS và tỷ lệ lỗi
-trên tổng số target của POS đó.
-
-**File kết quả:**
-
+**Outputs:**
 - `outputs/common_errors.csv`
 - `outputs/common_errors_by_pos.csv`
 
-Các trường hợp này là cơ sở để lựa chọn ví dụ phân tích ngôn ngữ học.
-Bản thân dự đoán của mô hình chưa đủ để xác định nguyên nhân gây lỗi.
-Việc giải thích cần đối chiếu từ đích, ngữ cảnh và quy tắc chú giải
-của bộ dữ liệu.
+### 4.5. `analyze_sentence_length.py`
 
-### 4.5. analyze_sentence_length.py
+**Mục đích:** kiểm tra mô tả xem chênh lệch giữa MelBERT và RoPPT có thay đổi theo độ dài câu hay không.
 
-**Mục đích:** Kiểm tra xem chênh lệch hiệu quả giữa MelBERT và RoPPT
-có thay đổi theo độ dài câu hay không.
+Độ dài được tính bằng số đơn vị phân tách bởi khoảng trắng trong `sentence`:
 
-Ba nhóm độ dài được sử dụng:
-
-- Ngắn: dưới 20 đơn vị phân tách bằng khoảng trắng.
-- Trung bình: từ 20 đến 40 đơn vị, bao gồm cả hai mốc.
+- Ngắn: dưới 20 đơn vị.
+- Trung bình: từ 20 đến 40 đơn vị, bao gồm hai mốc.
 - Dài: trên 40 đơn vị.
 
-Script tính các chỉ số Precision, Recall, F1, Accuracy và confusion
-matrix cho từng mô hình trong mỗi nhóm. Đồng thời, script thống kê
-các trường hợp chỉ MelBERT đúng, chỉ RoPPT đúng, cả hai cùng đúng
-và cả hai cùng sai.
+Script tính metric/confusion matrix theo nhóm và đếm trường hợp chỉ MelBERT đúng, chỉ RoPPT đúng, cả hai cùng đúng và cả hai cùng sai. Đây là phân tích mô tả ở cấp target instance, không phải số subword token và không phải kiểm định ý nghĩa thống kê. Một câu chứa nhiều target đóng góp nhiều quan sát.
 
-Độ dài câu được tính bằng cách tách chuỗi `sentence` theo khoảng trắng.
-Đây không phải số subword token sau khi đưa câu vào Transformer.
+**Output:** `outputs/sentence_length.csv`
 
-Đơn vị đánh giá vẫn là target instance. Vì vậy, một câu có nhiều target
-sẽ đóng góp nhiều quan sát vào nhóm độ dài tương ứng.
+## 5. Kiểm chứng và làm giàu 649 lỗi chung
 
-Đây là phân tích mô tả, không phải kiểm định ý nghĩa thống kê.
+### 5.1. `verify_and_enrich_common_errors.py`
 
-**File kết quả:** `outputs/sentence_length.csv`
+**Mục đích:** kiểm tra các lỗi chung trên prediction files với dữ liệu VUA-All test nguồn, sau đó bổ sung thông tin cần cho phân tích ngôn ngữ học.
 
-## 5. Cách chạy lại toàn bộ phân tích
+Nguồn đối chiếu là file `data/VUA_All/test.tsv` trong gói dữ liệu AdMul được công bố cùng repository chính thức: <https://github.com/SilasTHU/AdMul>.
 
-Thực hiện các lệnh sau tại thư mục gốc của repository bằng môi trường
-Python đã thiết lập:
+Trong lần chạy hiện tại, file nguồn được giải nén tại:
+
+`admul_data_source/data/VUA_All/test.tsv`
+
+Đây là dữ liệu đầu vào cục bộ, **không mặc định commit toàn bộ gói dữ liệu lên repository**. Người tái lập cần lấy dữ liệu từ nguồn chính thức và đặt file đúng vị trí script đang cấu hình; nếu dùng vị trí khác, cập nhật đường dẫn đầu vào trong script. Nên giữ lại nguồn tải và SHA-256 để kiểm tra đúng phiên bản dữ liệu.
+
+Script đối chiếu 50.175 bản ghi của từng mô hình với nguồn, gồm câu, vị trí target, POS và gold label; chuẩn hóa quy ước ID trước khi kiểm tra. Sau khi đối chiếu, script bổ sung target word, lemma và ngữ cảnh lân cận, rồi xác định lại giao lỗi của bảy mô hình.
+
+Kết quả đã xác minh trong lần chạy hiện tại:
+
+- 50.175/50.175 target được đối chiếu cho từng mô hình.
+- 649 target là lỗi chung của cả bảy mô hình.
+- 333 shared false negatives.
+- 316 shared false positives.
+
+Các con số này mô tả tập prediction và dữ liệu nguồn đã kiểm tra; chúng không tự giải thích tại sao mô hình sai.
+
+**Outputs:**
+- `outputs/common_errors_verified.csv`: 649 trường hợp đã xác minh, có target word, lemma, POS, gold, câu, ngữ cảnh và dự đoán của các mô hình.
+- `outputs/common_errors_verified_by_pos.csv`: thống kê lỗi đã xác minh theo POS.
+- `outputs/common_errors_verification.json`: thông tin xác minh nguồn dữ liệu và SHA-256.
+
+### 5.2. `select_qualitative_examples.py`
+
+**Mục đích:** chọn mẫu nhỏ có chủ đích từ 649 lỗi chung để phục vụ phân tích định tính.
+
+Mẫu hiện tại gồm 24 trường hợp, được chọn theo nhóm lỗi và POS với random seed `20261208`; các câu trùng sau chuẩn hóa được hạn chế trong mẫu. Đây là mẫu phân tầng phục vụ khảo sát, **không phải mẫu ngẫu nhiên đại diện thống kê cho toàn bộ 649 lỗi**.
+
+**Output:** `outputs/qualitative_review_sample.csv`
+
+### 5.3. `QUALITATIVE_ERROR_ANALYSIS.md`
+
+Tài liệu này diễn giải các trường hợp trong mẫu, xem xét ngữ cảnh và những hiện tượng ngôn ngữ có thể liên quan đến lỗi mô hình. MIPVU được dùng làm cơ sở tham khảo khi xem xét nghĩa trong ngữ cảnh, nghĩa cơ bản và lexical unit.
+
+Đây là **phân tích định tính có tham khảo MIPVU**, không phải một đợt tái chú giải chính thức toàn bộ 24 trường hợp hoặc toàn bộ VUA-All. Tài liệu không thay đổi gold labels. Những trường hợp thiếu ngữ cảnh hoặc còn nghi vấn về ranh giới lexical unit cần được mô tả thận trọng; không kết luận nhãn gold sai chỉ dựa trên diễn giải của người viết.
+
+## 6. Cách tái lập
+
+Chạy các lệnh tại thư mục gốc repository bằng môi trường Python của dự án:
 
 ```powershell
+# Phân tích shared benchmark
 .\.venv\Scripts\python.exe analysis\validate_shared_predictions.py
 .\.venv\Scripts\python.exe analysis\compute_metrics.py
 .\.venv\Scripts\python.exe analysis\analyze_pos.py
 .\.venv\Scripts\python.exe analysis\analyze_common_errors.py
 .\.venv\Scripts\python.exe analysis\analyze_sentence_length.py
+
+# Đối chiếu lỗi chung với VUA-All test nguồn
+.\.venv\Scripts\python.exe analysis\verify_and_enrich_common_errors.py
+
+# Chọn mẫu 24 trường hợp từ dữ liệu lỗi đã xác minh
+.\.venv\Scripts\python.exe analysis\select_qualitative_examples.py
 ```
 
-Thư viện cần thiết: `pandas`.
+Các script sử dụng `pandas` cùng thư viện chuẩn của Python; không cần tải hoặc huấn luyện model. Riêng `verify_and_enrich_common_errors.py` cần file VUA-All test nguồn như Mục 5.1. Chạy theo thứ tự trên để output đầu vào cho bước tiếp theo đã tồn tại.
 
-Các script đọc những file dự đoán đã được lưu sẵn. Chúng không huấn luyện
-lại mô hình và không yêu cầu GPU.
+## 7. Những phân tích chưa đưa vào bộ kết quả chính
 
-## 6. Các phân tích không đưa vào phạm vi hiện tại
+Các phân tích sau chưa được đưa vào pipeline hiện tại vì chưa có đủ dữ liệu hoặc quy trình có thể tái lập để bảo vệ kết luận:
 
-Ba phân tích dưới đây chưa được đưa vào bộ phân tích chính vì chưa có
-đủ dữ liệu và bằng chứng để bảo đảm khả năng tái lập.
+- **Paired bootstrap:** chưa có sentence ID ổn định đã xác minh để lấy mẫu theo cụm câu mà không gộp nhầm câu trùng nội dung.
+- **PairScore:** chưa khôi phục đầy đủ mapping lemma–POS và quy trình tạo nhóm để tái lập phép đo.
+- **Majority-label:** chưa có mapping lemma–POS và nhãn train đầy đủ được đóng gói cùng script để xác định nhóm thuận/ngược nhãn đa số.
 
-### Paired bootstrap
+Không sử dụng các con số chưa tái lập được từ những phân tích này như kết quả chính thức trong báo cáo.
 
-Chưa thực hiện vì các file dự đoán hiện tại chưa có sentence_id ổn định
-đã được xác minh. `admul_row_id` là ID target instance, không thể dùng
-thay cho ID câu khi lấy mẫu theo cụm câu.
+## 8. Nguyên tắc diễn giải và giới hạn
 
-### PairScore
-
-Chưa thực hiện vì file dự đoán chưa có lemma và chưa khôi phục được
-quy trình lemmatization có thể kiểm chứng. Việc nhóm theo lemma và POS
-cần có dữ liệu nguồn cùng quy tắc xử lý nhất quán.
-
-### Majority-label
-
-Chưa thực hiện vì chưa có đầy đủ dữ liệu train và mapping lemma-POS
-được xác minh để xác định nhãn đa số.
-
-Các phân tích này chỉ nên được bổ sung khi đã có dữ liệu nguồn,
-định nghĩa phương pháp và mã nguồn đủ khả năng tái lập.
-
-## 7. Giới hạn và nguyên tắc diễn giải
-
-- Mọi kết quả so sánh chung chỉ áp dụng cho bảy mô hình trên cùng
-  tập kiểm tra VUA-All với 50.175 target.
-- Các kết quả theo POS cần được diễn giải cùng số lượng mẫu và số
-  lượng metaphor thực tế của từng POS.
-- Số lượng lỗi chung không tự chứng minh nguyên nhân ngôn ngữ học
-  hoặc hạn chế kiến trúc của mô hình.
-- Kết quả theo độ dài câu là kết quả mô tả, không chứng minh độ dài
-  câu là nguyên nhân tạo ra chênh lệch hiệu quả.
-- Việc xác định từ đích để phân tích định tính phải tuân theo quy ước
-  tokenization và vị trí target của dữ liệu VUA gốc.
-
-
+- Kết quả so sánh chung chỉ áp dụng cho bảy mô hình trên cùng 50.175 target instances của VUA-All test.
+- Không trộn kết quả Phase 1 reproduction với kết quả Phase 2 shared benchmark.
+- F1 không nên được diễn giải riêng lẻ mà không xem Precision, Recall và phân bố FP/FN.
+- Kết quả theo POS cần được đọc cùng số lượng mẫu và số gold metaphor của từng POS.
+- Phân tích theo độ dài câu là mô tả, không chứng minh độ dài gây ra khác biệt hiệu quả.
+- 649 lỗi chung không chứng minh bảy mô hình mắc cùng một lỗi nhận thức hoặc cùng một lỗi kiến trúc.
+- 24 ví dụ là mẫu định tính có chủ đích; không suy rộng tần suất hiện tượng từ mẫu này ra toàn bộ test.
+- Không sửa hoặc tuyên bố gold label sai chỉ dựa trên diễn giải. Trường hợp mơ hồ cần được ghi nhận là giới hạn hoặc trường hợp cần kiểm tra thêm.
