@@ -58,9 +58,24 @@ Dev F1 giảm sau epoch 3 và không vượt lại mức này ở epoch 5. Vì v
 | Python / CUDA | 3.10.14 / 11.6 |
 | PyTorch / Transformers / NumPy | 1.13.1+cu116 / 4.18.0 / 1.21.3 |
 | Gradient checkpointing / mixed precision | Bật / tắt |
-| Thời gian 5 epoch | **3,19 giờ**, tổng trường `seconds` trong lịch sử |
+| Thời gian train và đánh giá, 5 epoch | **3,19 giờ**, tổng trường `seconds` trong lịch sử |
+| Thời gian chỉ train, 5 epoch | **3,05 giờ** (3 giờ 2 phút 51 giây), tổng các dòng `Timing` trong log gốc |
+| Thời gian chỉ train trung bình / epoch | **36 phút 34 giây** |
 
-Learning rate được log cố định ở `3e-5` trong cả năm epoch. Thời gian trên gồm train và các lượt đánh giá, không phải thời gian train thuần; không bao gồm đầy đủ cài đặt môi trường, chuẩn bị dữ liệu và lưu checkpoint. Cấu hình và môi trường nằm trong [config.yaml](config.yaml) và [identity.json](identity.json).
+Learning rate được log cố định ở `3e-5` trong cả năm epoch. Tổng trường `seconds` gồm train và các lượt đánh giá; không bao gồm đầy đủ cài đặt môi trường, chuẩn bị dữ liệu và lưu checkpoint. Thời gian chỉ train lấy từ bộ đếm trong hàm `train()`, kết thúc trước các lượt đánh giá và lưu checkpoint. Cấu hình và môi trường nằm trong [config.yaml](config.yaml) và [identity.json](identity.json).
+
+Các dòng `Timing` của lượt huấn luyện đầy đủ trong log gốc `vua-verb/vua-verb.log` ([Output Kaggle](https://www.kaggle.com/code/dd7thjun/vua-verb)) lần lượt là:
+
+| Epoch | Thời gian chỉ train (giây) |
+|---|---:|
+| 1 | 2191,498562 |
+| 2 | 2194,313844 |
+| 3 | 2194,241864 |
+| 4 | 2195,010961 |
+| 5 | 2195,733649 |
+| **Tổng** | **10970,798879** |
+
+Không tính dòng `Timing` khoảng 1,98 giây của lượt chạy kiểm tra một batch trước huấn luyện.
 
 ## Minh chứng và giới hạn
 
