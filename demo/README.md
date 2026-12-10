@@ -10,19 +10,19 @@
    - Tô màu highlight trực quan các từ ẩn dụ theo xác suất `P(metaphor)`.
    - Mục mở rộng chi tiết kỹ thuật: bảng xác suất + `Δlogit` từng từ, biểu đồ đóng góp tuyến tính **SPV vs MIP** (kèm chú thích thành phần `bias`) và thử thay đổi nhãn **POS** trực tiếp để quan sát độ nhạy của mô hình.
 2. **So sánh mô hình**:
-   - Tự động đọc số liệu đã kiểm chứng từ repo (`LR-UL`, `LR-UL+WordNet+CCDB`, `RNN_ELMo`, `RNN_HG`, `MelBERT`, `AdMul` và tham khảo `RoPPT`).
-   - Chuyển nhanh giữa 3 góc nhìn: **F1 tổng thể**, **Theo từ loại (POS)**, và **Hiệu năng vs Thời gian**, kèm chú thích so sánh công bằng (phạm vi POS của `AdMul`, chi phí tiền xử lý của `LR`/`RNN`), bảng tóm tắt định dạng gọn và mục mở rộng xem **Ma trận nhầm lẫn / Tỷ lệ đồng thuận**.
+   - Tự động đọc số liệu đã kiểm chứng từ repo cho đủ cả **7 mô hình** trên cùng chuẩn `VUA_All` (50.175 target, `seed = 4`): `LR-UL`, `LR-UL+WordNet+CCDB`, `RNN_ELMo`, `RNN_HG`, `RoPPT`, `AdMul`, và `MelBERT`.
+   - Chuyển nhanh giữa 3 góc nhìn: **F1 tổng thể**, **Theo từ loại (POS)** (4 thực từ + tùy chọn thêm hư từ `ADP`, `DET`, `PART`), và **Hiệu năng vs Thời gian**, kèm bảng tóm tắt định dạng gọn và mục mở rộng xem **Ma trận nhầm lẫn / Tỷ lệ đồng thuận** giữa 7 mô hình.
 3. **Soi lỗi thực tế (50.175 target)**:
-   - Lọc đối xứng theo nhóm điển hình (`MelBERT đúng — RNN_HG sai`, `RNN_HG đúng — MelBERT sai`, `MelBERT đúng — LR-UL sai`, `MelBERT báo nhầm (FP)`, `MelBERT bỏ sót (FN)`, `Cả 5 mô hình cùng sai`), theo POS hoặc từ khóa.
-   - Hỗ trợ xem theo thứ tự hoặc xáo trộn ngẫu nhiên và phân trang, hiển thị thẻ câu có highlight từ mục tiêu kèm nhãn dự đoán xanh/đỏ của các mô hình cạnh nhau.
+   - Lọc đối xứng theo nhóm điển hình (`MelBERT ↔ RNN_HG`, `MelBERT ↔ AdMul`, `MelBERT ↔ RoPPT`, `MelBERT đúng — LR-UL sai`, `MelBERT báo nhầm (FP)`, `MelBERT bỏ sót (FN)`, `Cả 7 mô hình cùng sai` — 649 mẫu), theo POS hoặc từ khóa.
+   - Hỗ trợ xem theo thứ tự hoặc xáo trộn ngẫu nhiên và phân trang, hiển thị thẻ câu có highlight từ mục tiêu kèm nhãn dự đoán xanh/đỏ của đủ 7 mô hình cạnh nhau.
 
 ## Nguồn mã & phần tự viết
 
 - **Mã mô hình gốc được sử dụng lại**: Kiến trúc `AutoModelForSequenceClassification_SPV_MIP` và hàm chuyển đổi đặc trưng từ [jin530/MelBERT](https://github.com/jin530/MelBERT) (NAACL-HLT 2021, commit `11b0f78dae93c71c56b805dc28d810f6050c86c4`) nằm trong `MelBERT/`.
 - **Phần tự viết trong `demo/`**:
-  - `demo/app.py`: Giao diện Streamlit 3 tab tối giản, biểu đồ Plotly, thẻ soi lỗi 50.175 dòng.
+  - `demo/app.py`: Giao diện Streamlit 3 tab tối giản, biểu đồ Plotly, thẻ soi lỗi 50.175 dòng cho đủ 7 mô hình.
   - `demo/melbert_infer.py`: Engine suy luận nhanh (dynamic padding + chuẩn hóa `/max_seq_length`), gán nhãn UPOS offline từ từ vựng VUA + hình thái học, và tách đóng góp tuyến tính `SPV` vs `MIP`.
-  - `demo/repo_data.py`: Tự động tổng hợp bảng chỉ số, hợp nhất các file `*_test_predictions.tsv.gz` căn chỉnh và tính chỉ số theo từ loại.
+  - `demo/repo_data.py`: Tự động tổng hợp bảng chỉ số 7 mô hình, hợp nhất các file dự đoán 50.175 dòng (`.tsv.gz` và `.csv`, chuẩn hóa `admul_row_id` về 1-based) và tính chỉ số theo từ loại.
 
 ## Cách chạy cục bộ
 

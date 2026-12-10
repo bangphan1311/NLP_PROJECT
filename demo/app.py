@@ -150,8 +150,9 @@ GEN_CATEGORY = {
     "LR-UL+WN+CCDB": "Truyền thống (ML)",
     "RNN_ELMo": "RNN",
     "RNN_HG": "RNN",
-    "MelBERT": "Transformer",
+    "RoPPT": "Transformer",
     "AdMul": "Transformer",
+    "MelBERT": "Transformer",
 }
 
 
@@ -498,25 +499,40 @@ def main():
             st.warning("Chưa có dữ liệu bảng tổng hợp trong repo.")
         else:
             best_row = summary_df.loc[summary_df["F1 (%)"].idxmax()]
-            admul_rows = summary_df[summary_df["Mô hình"] == "AdMul"]
-            best_sec = float(best_row["Train+Dev (s)"])
-            admul_sec = float(admul_rows.iloc[0]["Train+Dev (s)"]) if len(admul_rows) else 0.0
-            admul_time_str = format_duration(admul_sec) if admul_sec > 0 else "36,6 giờ"
-            if best_row["Mô hình"] != "AdMul" and best_sec > 0 and admul_sec > 0:
-                ratio = admul_sec / best_sec
-                k2_delta = f"Nhanh hơn AdMul {ratio:.1f}× ({admul_time_str})".replace(".", ",")
-            else:
-                k2_delta = f"Phần cứng: {best_row['Phần cứng']}"
+            tf_df = summary_df[
+                summary_df["Mô hình"].map(lambda m: GEN_CATEGORY.get(m) == "Transformer")
+                & (summary_df["Train+Dev (s)"] > 0)
+            ]
+            fastest_tf = tf_df.loc[tf_df["Train+Dev (s)"].idxmin()] if len(tf_df) else best_row
+            fast_sec = float(fastest_tf["Train+Dev (s)"])
+
+            cmp_parts = []
+            for cmp_name in ("MelBERT", "AdMul"):
+                if cmp_name != fastest_tf["Mô hình"]:
+                    cmp_rows = summary_df[summary_df["Mô hình"] == cmp_name]
+                    if len(cmp_rows) and float(cmp_rows.iloc[0]["Train+Dev (s)"]) > 0 and fast_sec > 0:
+                        ratio = float(cmp_rows.iloc[0]["Train+Dev (s)"]) / fast_sec
+                        cmp_parts.append(f"{cmp_name} {ratio:.1f}×".replace(".", ","))
+            k2_delta = (
+                f"Nhanh hơn {' · '.join(cmp_parts)}"
+                if cmp_parts
+                else f"Phần cứng: {fastest_tf['Phần cứng']}"
+            )
 
             k1, k2, k3 = st.columns(3)
             k1.metric("Mô hình tốt nhất", best_row["Mô hình"], f"F1 = {best_row['F1 (%)']:.2f}%", delta_color="off")
             k2.metric(
-                "Tối ưu tốc độ (Transformer)",
-                f"{best_row['Mô hình']}: {format_duration(best_sec)}",
+                "Transformer nhanh nhất",
+                f"{fastest_tf['Mô hình']}: {format_duration(fast_sec)}",
                 k2_delta,
                 delta_color="off",
             )
-            k3.metric("Tập kiểm thử chuẩn", "50.175 target", "Seed = 4 · 6.243 ẩn dụ", delta_color="off")
+            k3.metric(
+                "Tập kiểm thử chuẩn",
+                "50.175 target",
+                f"{len(summary_df)} mô hình · Seed = 4 · 6.243 ẩn dụ",
+                delta_color="off",
+            )
 
             chart_view = (
                 st.segmented_control(
@@ -557,8 +573,8 @@ def main():
                 if pos_df.empty:
                     st.info("Chưa có dữ liệu POS breakdown.")
                 else:
-                    show_func = st.checkbox("Hiển thị thêm hư từ (ADP giới từ, DET từ hạn định)", value=False)
-                    keep_pos = ["VERB", "NOUN", "ADJ", "ADV"] + (["ADP", "DET"] if show_func else [])
+                    show_func = st.checkbox("Hiển thị thêm hư từ (ADP giới từ, DET từ hạn định, PART tiểu từ)", value=False)
+                    keep_pos = ["VERB", "NOUN", "ADJ", "ADV"] + (["ADP", "DET", "PART"] if show_func else [])
                     sub_pos = pos_df[pos_df["POS"].isin(keep_pos)]
                     fig_pos = px.bar(
                         sub_pos,
@@ -568,13 +584,18 @@ def main():
                         barmode="group",
                         text_auto=".1f",
                         category_orders={"POS": keep_pos},
-                        title="So sánh F1 theo từng từ loại trên VUA_All",
+                        title="So sánh F1 theo từng từ loại trên VUA_All (đủ 7 mô hình)",
                     )
-                    fig_pos.update_layout(yaxis_range=[40, 100], height=390, margin=dict(t=45, b=20))
+                    fig_pos.update_layout(
+                        yaxis_range=[0, 100] if show_func else [40, 100],
+                        height=400,
+                        margin=dict(t=45, b=20),
+                    )
                     st.plotly_chart(fig_pos, width="stretch")
                     st.caption(
-                        "ℹ️ `AdMul` chỉ báo cáo 4 thực từ (`VERB`, `NOUN`, `ADJ`, `ADV`) trong `metrics_by_pos.csv` nên không có cột ở `ADP`/`DET`. "
-                        "Đáng chú ý: `AdMul` nhỉnh hơn `MelBERT` trên cả 4 nhóm thực từ, còn `MelBERT` dẫn đầu F1 toàn tập (78,83% vs 78,23%) nhờ rất mạnh ở hư từ (`ADP` 91,94%, `DET` 93,12%)."
+                        "ℹ️ Cả 7 mô hình đều được tính trực tiếp từ 50.175 dự đoán đã căn chỉnh. "
+                        "Đáng chú ý: `AdMul` dẫn đầu cả 4 nhóm thực từ (`VERB` 76,28%, `NOUN` 72,10%, `ADJ` 68,22%, `ADV` 73,00%), "
+                        "còn `MelBERT` dẫn đầu F1 toàn tập (78,83% vs 78,23%) nhờ vượt trội ở hư từ (`ADP` 91,94%, `DET` 93,12%, `PART` 65,78% so với `AdMul` 43,40%)."
                     )
 
             else:
@@ -646,10 +667,15 @@ def main():
                         st.plotly_chart(fig_hm, width="stretch")
 
                     with c2:
+                        default_cm_idx = (
+                            aligned_models.index("MelBERT")
+                            if "MelBERT" in aligned_models
+                            else len(aligned_models) - 1
+                        )
                         chosen_cm = st.selectbox(
                             "Ma trận nhầm lẫn của:",
                             aligned_models,
-                            index=len(aligned_models) - 1,
+                            index=default_cm_idx,
                         )
                         met = compute_metrics(aligned_df["gold"].values, aligned_df[f"pred_{chosen_cm}"].values)
                         cm = np.array([[met["tn"], met["fp"]], [met["fn"], met["tp"]]])
@@ -687,6 +713,10 @@ def main():
                 [
                     "MelBERT đúng — RNN_HG sai",
                     "RNN_HG đúng — MelBERT sai",
+                    "MelBERT đúng — AdMul sai",
+                    "AdMul đúng — MelBERT sai",
+                    "MelBERT đúng — RoPPT sai",
+                    "RoPPT đúng — MelBERT sai",
                     "MelBERT đúng — LR-UL sai",
                     "MelBERT báo nhầm (FP)",
                     "MelBERT bỏ sót (FN)",
@@ -705,6 +735,14 @@ def main():
                 sub = sub[(sub["pred_MelBERT"] == sub["gold"]) & (sub["pred_RNN_HG"] != sub["gold"])]
             elif case_mode == "RNN_HG đúng — MelBERT sai" and {"pred_MelBERT", "pred_RNN_HG"}.issubset(sub.columns):
                 sub = sub[(sub["pred_RNN_HG"] == sub["gold"]) & (sub["pred_MelBERT"] != sub["gold"])]
+            elif case_mode == "MelBERT đúng — AdMul sai" and {"pred_MelBERT", "pred_AdMul"}.issubset(sub.columns):
+                sub = sub[(sub["pred_MelBERT"] == sub["gold"]) & (sub["pred_AdMul"] != sub["gold"])]
+            elif case_mode == "AdMul đúng — MelBERT sai" and {"pred_MelBERT", "pred_AdMul"}.issubset(sub.columns):
+                sub = sub[(sub["pred_AdMul"] == sub["gold"]) & (sub["pred_MelBERT"] != sub["gold"])]
+            elif case_mode == "MelBERT đúng — RoPPT sai" and {"pred_MelBERT", "pred_RoPPT"}.issubset(sub.columns):
+                sub = sub[(sub["pred_MelBERT"] == sub["gold"]) & (sub["pred_RoPPT"] != sub["gold"])]
+            elif case_mode == "RoPPT đúng — MelBERT sai" and {"pred_MelBERT", "pred_RoPPT"}.issubset(sub.columns):
+                sub = sub[(sub["pred_RoPPT"] == sub["gold"]) & (sub["pred_MelBERT"] != sub["gold"])]
             elif case_mode == "MelBERT đúng — LR-UL sai" and {"pred_MelBERT", "pred_LR-UL"}.issubset(sub.columns):
                 sub = sub[(sub["pred_MelBERT"] == sub["gold"]) & (sub["pred_LR-UL"] != sub["gold"])]
             elif case_mode == "MelBERT báo nhầm (FP)" and "pred_MelBERT" in sub.columns:

@@ -22,10 +22,9 @@ PREDICTION_FILES: Dict[str, Path] = {
     "LR-UL+WN+CCDB": REPO_ROOT / "Traditional_and_Baselines" / "results" / "LR-UL-WN-CCDB_test_predictions.tsv.gz",
     "RNN_ELMo": REPO_ROOT / "Traditional_and_Baselines" / "results" / "RNN_ELMo_test_predictions.tsv.gz",
     "RNN_HG": REPO_ROOT / "RNN_HG" / "comparison_results" / "RNN_HG_test_predictions.tsv.gz",
+    "RoPPT": REPO_ROOT / "RoPPT" / "results" / "shared_vua_all" / "RoPPT_test_predictions.tsv.gz",
+    "AdMul": REPO_ROOT / "AdMul" / "comparison_results" / "predictions_test.csv",
     "MelBERT": REPO_ROOT / "MelBERT" / "results" / "shared_vua_all" / "MelBERT_test_predictions.tsv.gz",
-    # Auto-picked up automatically if teammates add aligned 50,175-row files later:
-    "AdMul": REPO_ROOT / "AdMul" / "results" / "AdMul_test_predictions.tsv.gz",
-    "RoPPT": REPO_ROOT / "RoPPT" / "results" / "RoPPT_test_predictions.tsv.gz",
 }
 
 MODEL_GENERATION: Dict[str, str] = {
@@ -121,13 +120,13 @@ def load_shared_summary_table() -> pd.DataFrame:
             "TN": int(m["TN"]),
         })
 
-    # 3. MelBERT (Shared protocol VUA_All, seed 4)
-    mel_csv = REPO_ROOT / "MelBERT" / "results" / "shared_vua_all" / "results.csv"
-    if mel_csv.exists():
-        r = pd.read_csv(mel_csv).iloc[0]
+    # 3. RoPPT (Shared protocol VUA_All, seed 4)
+    roppt_csv = REPO_ROOT / "RoPPT" / "results" / "shared_vua_all" / "results.csv"
+    if roppt_csv.exists():
+        r = pd.read_csv(roppt_csv).iloc[0]
         rows.append({
-            "Mô hình": "MelBERT",
-            "Thế hệ": MODEL_GENERATION["MelBERT"],
+            "Mô hình": "RoPPT",
+            "Thế hệ": MODEL_GENERATION["RoPPT"],
             "Split": "VUA_All (50.175)",
             "Precision (%)": round(float(r["precision"]) * 100.0, 2),
             "Recall (%)": round(float(r["recall"]) * 100.0, 2),
@@ -143,10 +142,43 @@ def load_shared_summary_table() -> pd.DataFrame:
             "TN": int(r["tn"]),
         })
 
-    # 4. AdMul (VUA_All 50,175, seed 4, 8 epochs)
+    # 4. AdMul (VUA_All 50,175, seed 4, 8 epochs — prefer comparison_results/)
+    admul_cmp_metrics = REPO_ROOT / "AdMul" / "comparison_results" / "metrics.json"
+    admul_cmp_timing = REPO_ROOT / "AdMul" / "comparison_results" / "timing.json"
+    admul_cmp_source = REPO_ROOT / "AdMul" / "comparison_results" / "source.json"
+    admul_cmp_pos = REPO_ROOT / "AdMul" / "comparison_results" / "metrics_by_pos.csv"
     admul_res = REPO_ROOT / "AdMul" / "results" / "commit3" / "result.json"
     admul_hist = REPO_ROOT / "AdMul" / "results" / "commit3" / "history.json"
-    if admul_res.exists():
+
+    if admul_cmp_metrics.exists():
+        am = json.loads(admul_cmp_metrics.read_text(encoding="utf-8"))["metrics"]
+        asrc = json.loads(admul_cmp_source.read_text(encoding="utf-8")) if admul_cmp_source.exists() else {}
+        atim = json.loads(admul_cmp_timing.read_text(encoding="utf-8")) if admul_cmp_timing.exists() else {}
+        tp, fp, fn, tn = 4902, 1388, 1341, 42544
+        if admul_cmp_pos.exists():
+            pos_tbl = pd.read_csv(admul_cmp_pos)
+            all_rows = pos_tbl[pos_tbl["POS"].astype(str).str.upper() == "ALL"]
+            if len(all_rows):
+                ar0 = all_rows.iloc[0]
+                tp, fp, fn, tn = int(ar0["TP"]), int(ar0["FP"]), int(ar0["FN"]), int(ar0["TN"])
+        rows.append({
+            "Mô hình": "AdMul",
+            "Thế hệ": MODEL_GENERATION["AdMul"],
+            "Split": "VUA_All (50.175)",
+            "Precision (%)": round(float(am["precision"]) * 100.0, 2),
+            "Recall (%)": round(float(am["recall"]) * 100.0, 2),
+            "F1 (%)": round(float(am["f1"]) * 100.0, 2),
+            "Accuracy (%)": round(float(am["accuracy"]) * 100.0, 2),
+            "Dev F1 (%)": round(float(asrc.get("best_dev_f1", 0.0)) * 100.0, 2),
+            "Train+Dev (s)": round(float(atim.get("train_and_evaluation_seconds", 36.62 * 3600.0)), 2),
+            "Tham số trainable": int(asrc.get("parameter_count", 184429834)),
+            "Phần cứng": str(asrc.get("runtime", {}).get("gpu", "Tesla T4")),
+            "TP": tp,
+            "FP": fp,
+            "FN": fn,
+            "TN": tn,
+        })
+    elif admul_res.exists():
         ar = json.loads(admul_res.read_text(encoding="utf-8"))
         t = ar["best_epoch_test"]
         total_sec = 36.62 * 3600.0
@@ -177,11 +209,35 @@ def load_shared_summary_table() -> pd.DataFrame:
             "TN": 42544,
         })
 
+    # 5. MelBERT (Shared protocol VUA_All, seed 4)
+    mel_csv = REPO_ROOT / "MelBERT" / "results" / "shared_vua_all" / "results.csv"
+    if mel_csv.exists():
+        r = pd.read_csv(mel_csv).iloc[0]
+        rows.append({
+            "Mô hình": "MelBERT",
+            "Thế hệ": MODEL_GENERATION["MelBERT"],
+            "Split": "VUA_All (50.175)",
+            "Precision (%)": round(float(r["precision"]) * 100.0, 2),
+            "Recall (%)": round(float(r["recall"]) * 100.0, 2),
+            "F1 (%)": round(float(r["f1"]) * 100.0, 2),
+            "Accuracy (%)": round(float(r["accuracy"]) * 100.0, 2),
+            "Dev F1 (%)": round(float(r["dev_f1"]) * 100.0, 2),
+            "Train+Dev (s)": round(float(r["train_dev_seconds"]), 2),
+            "Tham số trainable": int(r["trainable_parameters"]),
+            "Phần cứng": str(r["hardware"]),
+            "TP": int(r["tp"]),
+            "FP": int(r["fp"]),
+            "FN": int(r["fn"]),
+            "TN": int(r["tn"]),
+        })
+
     return pd.DataFrame(rows)
 
 
 def load_roppt_reference() -> Optional[Dict]:
-    """Load RoPPT Phase-1 reference (43,947-target split, shown separately with caveat)."""
+    """Fallback Phase-1 RoPPT reference only when shared VUA_All RoPPT results are absent."""
+    if (REPO_ROOT / "RoPPT" / "results" / "shared_vua_all" / "results.csv").exists():
+        return None
     p = REPO_ROOT / "RoPPT" / "results" / "run_record.json"
     if not p.exists():
         return None
@@ -201,7 +257,8 @@ def load_roppt_reference() -> Optional[Dict]:
 
 def load_aligned_predictions() -> Tuple[Optional[pd.DataFrame], List[str]]:
     """
-    Merge all available 50,175-row aligned prediction files into one DataFrame with columns:
+    Merge all available 50,175-row aligned prediction files (.tsv.gz or .csv) into one DataFrame
+    normalized to 1-based admul_row_id (1..50,175) with columns:
     admul_row_id, sentence, target_loc, pos, gold, target_word, pred_<model>...
     """
     available: List[Tuple[str, Path]] = [
@@ -214,26 +271,49 @@ def load_aligned_predictions() -> Tuple[Optional[pd.DataFrame], List[str]]:
     model_names: List[str] = []
 
     for name, path in available:
-        df = pd.read_csv(path, sep="\t", keep_default_na=False)
-        if len(df) != 50175 or "admul_row_id" not in df.columns:
+        sep = "," if path.suffix.lower() == ".csv" else "\t"
+        df = pd.read_csv(path, sep=sep, keep_default_na=False, encoding="utf-8-sig")
+        df.columns = [str(c).strip().lstrip("\ufeff") for c in df.columns]
+        req_cols = {"admul_row_id", "sentence", "target_loc", "pos", "gold", "pred"}
+        if len(df) != 50175 or not req_cols.issubset(df.columns):
             continue
+
+        row_ids = pd.to_numeric(df["admul_row_id"], errors="raise").astype(int)
+        min_id = int(row_ids.min())
+        if min_id == 0:
+            row_ids = row_ids + 1
+        elif min_id != 1:
+            continue
+        df["admul_row_id"] = row_ids
+        df["target_loc"] = pd.to_numeric(df["target_loc"], errors="raise").astype(int)
+        df["gold"] = pd.to_numeric(df["gold"], errors="raise").astype(int)
+        df["pred"] = pd.to_numeric(df["pred"], errors="raise").astype(int)
+        df = df.sort_values("admul_row_id").reset_index(drop=True)
+
         if base_df is None:
             base_df = df[["admul_row_id", "sentence", "target_loc", "pos", "gold"]].copy()
-            base_df["gold"] = base_df["gold"].astype(int)
-            base_df["target_loc"] = base_df["target_loc"].astype(int)
             base_df["target_word"] = [
                 s.split()[loc] if 0 <= loc < len(s.split()) else ""
                 for s, loc in zip(base_df["sentence"], base_df["target_loc"])
             ]
-        base_df[f"pred_{name}"] = df["pred"].astype(int).values
+        else:
+            if not (
+                (base_df["admul_row_id"].values == df["admul_row_id"].values).all()
+                and (base_df["target_loc"].values == df["target_loc"].values).all()
+                and (base_df["gold"].values == df["gold"].values).all()
+                and (base_df["pos"].astype(str).values == df["pos"].astype(str).values).all()
+            ):
+                continue
+
+        base_df[f"pred_{name}"] = df["pred"].values
         model_names.append(name)
 
     return base_df, model_names
 
 
 def load_pos_comparison_table(aligned_df: Optional[pd.DataFrame], model_names: List[str]) -> pd.DataFrame:
-    """Compute per-POS F1/P/R across all aligned models + AdMul POS CSV."""
-    target_pos = ["VERB", "NOUN", "ADJ", "ADV", "ADP", "DET"]
+    """Compute per-POS F1/P/R across all aligned models (fallback to AdMul POS CSV if needed)."""
+    target_pos = ["VERB", "NOUN", "ADJ", "ADV", "ADP", "DET", "PART"]
     rows = []
 
     if aligned_df is not None:
@@ -254,21 +334,28 @@ def load_pos_comparison_table(aligned_df: Optional[pd.DataFrame], model_names: L
                     "Accuracy (%)": met["accuracy"],
                 })
 
-    # Include AdMul's verified VUA_All POS breakdown (VERB, ADJ, ADV, NOUN)
-    admul_pos_csv = REPO_ROOT / "AdMul" / "results" / "vua_all_pos" / "metrics_by_pos.csv"
+    # Fallback: include AdMul POS CSV only if AdMul was not already loaded in aligned_df
+    admul_pos_csv = REPO_ROOT / "AdMul" / "comparison_results" / "metrics_by_pos.csv"
+    if not admul_pos_csv.exists():
+        admul_pos_csv = REPO_ROOT / "AdMul" / "results" / "vua_all_pos" / "metrics_by_pos.csv"
     if admul_pos_csv.exists() and "AdMul" not in model_names:
         adf = pd.read_csv(admul_pos_csv)
         for _, r in adf.iterrows():
             pos = str(r["POS"]).upper()
             if pos in target_pos:
+                p_val = float(r["precision"])
+                r_val = float(r["recall"])
+                f_val = float(r["f1"])
+                a_val = float(r["accuracy"])
+                scale = 100.0 if max(p_val, r_val, f_val, a_val) <= 1.0 else 1.0
                 rows.append({
                     "POS": pos,
                     "Mô hình": "AdMul",
                     "n": int(r["n"]),
-                    "Precision (%)": round(float(r["precision"]), 2),
-                    "Recall (%)": round(float(r["recall"]), 2),
-                    "F1 (%)": round(float(r["f1"]), 2),
-                    "Accuracy (%)": round(float(r["accuracy"]), 2),
+                    "Precision (%)": round(p_val * scale, 2),
+                    "Recall (%)": round(r_val * scale, 2),
+                    "F1 (%)": round(f_val * scale, 2),
+                    "Accuracy (%)": round(a_val * scale, 2),
                 })
 
     return pd.DataFrame(rows)
